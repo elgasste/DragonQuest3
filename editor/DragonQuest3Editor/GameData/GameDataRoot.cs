@@ -12,12 +12,8 @@ namespace DragonQuest3Editor.GameData
 
       // MUFFINS:
       //
-      // this is all wrong, we shouldn't be reading the current game data file and trying to reconcile everything,
-      // we should be saving all this data to JSON, then writing out a new game data file from the JSON when we want to.
-      // which means this class should have:
-      //
-      // - a method to load from JSON
-      // - a method to save to a game data file
+      // I changed my mind, we should definitely be reading all this data directly from the save file,
+      // and NOT use JSON. However, this could probably still be written better.
 
       public void LoadFromFile( string filePath )
       {
