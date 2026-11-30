@@ -9,14 +9,12 @@
 #include "tile_map.h"
 #include "utility.h"
 
-PACKED_STRUCT
 struct Tile_t
 {
    u32 textureIndex;
    b32 isPassable;
    TileSpeed_t speed;
 };
-END_PACKED_STRUCT
 
 size_t Tile_GetStructSize( void )
 {
@@ -133,7 +131,9 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
    GameDataFileOffsets_t fileOffsets;
    GameDataTileMapHeader_t tileMapFileOffset;
    File_t* file;
-   u8 *tiles, *portals;
+   GameDataTile_t* gameDataTiles;
+   Tile_t* tiles;
+   u8* portals;
    char msg[STRING_SIZE_DEFAULT];
 
    fileOffsets = GameData_GetFileOffsets( gameData );
@@ -171,10 +171,19 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
             return 0;
          }
 
-         tiles = (u8*)MemArena_AllocMem( memArena, tileCount * sizeof( Tile_t ) );
+         gameDataTiles = (GameDataTile_t*)MemArena_AllocMem( memArena, tileCount * sizeof( GameDataTile_t ) );
          Platform_FileSeek( file, tilesOffset, 0 );
-         Platform_ReadFileBytes( file, tiles, tileCount * sizeof( Tile_t ) );
-         tileMap->tiles = (Tile_t*)tiles;
+         Platform_ReadFileBytes( file, (u8*)gameDataTiles, tileCount * sizeof( GameDataTile_t ) );
+
+         tiles = (Tile_t*)MemArena_AllocMem( memArena, tileCount * sizeof( Tile_t ) );
+         for ( i = 0; i < (u32)tileCount; i++ )
+         {
+            tiles[i].textureIndex = gameDataTiles[i].textureIndex;
+            tiles[i].isPassable = gameDataTiles[i].isPassable;
+            tiles[i].speed = (TileSpeed_t)gameDataTiles[i].speed;
+         }
+         MemArena_FreeMem( memArena, gameDataTiles );
+         tileMap->tiles = tiles;
 
          // portals
          portalsOffset = tilesOffset + tileCount * sizeof( Tile_t );

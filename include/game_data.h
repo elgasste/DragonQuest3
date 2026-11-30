@@ -67,6 +67,17 @@ typedef struct GameDataActiveSpriteTextureSetHeader_t
 GameDataActiveSpriteTextureSetHeader_t;
 END_PACKED_STRUCT
 
+// MUFFINS: this should be broken down to flags
+PACKED_STRUCT
+typedef struct GameDataTile_t
+{
+   u32 textureIndex;
+   b32 isPassable;
+   u32 speed;
+}
+GameDataTile_t;
+END_PACKED_STRUCT
+
 PACKED_STRUCT
 typedef struct GameDataTileMapHeader_t
 {
