@@ -1,5 +1,5 @@
-#if !defined( PLAYER_H )
-#define PLAYER_H
+#if !defined( DQ_PLAYER_H )
+#define DQ_PLAYER_H
 
 #include "direction.h"
 #include "vector.h"

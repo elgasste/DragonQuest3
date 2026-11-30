@@ -1,5 +1,5 @@
-#if !defined( TILE_MAP_H )
-#define TILE_MAP_H
+#if !defined( DQ_TILE_MAP_H )
+#define DQ_TILE_MAP_H
 
 #include "common.h"
 #include "platform.h"

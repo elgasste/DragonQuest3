@@ -1,5 +1,5 @@
-#if !defined ( INPUT_H )
-#define INPUT_H
+#if !defined( DQ_INPUT_H )
+#define DQ_INPUT_H
 
 #include "common.h"
 

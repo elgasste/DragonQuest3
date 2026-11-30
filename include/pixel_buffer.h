@@ -1,5 +1,5 @@
-#if !defined( PIXEL_BUFFER_H )
-#define PIXEL_BUFFER_H
+#if !defined( DQ_PIXEL_BUFFER_H )
+#define DQ_PIXEL_BUFFER_H
 
 #include "common.h"
 

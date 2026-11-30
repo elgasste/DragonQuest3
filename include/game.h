@@ -1,5 +1,5 @@
-#if !defined( GAME_H )
-#define GAME_H
+#if !defined( DQ_GAME_H )
+#define DQ_GAME_H
 
 #include "common.h"
 #include "vector.h"

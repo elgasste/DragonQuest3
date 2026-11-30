@@ -1,5 +1,5 @@
-#if !defined ( TILE_TEXTURE_SET_H )
-#define TILE_TEXTURE_SET_H
+#if !defined( DQ_TILE_TEXTURE_SET_H )
+#define DQ_TILE_TEXTURE_SET_H
 
 #include "common.h"
 #include "platform.h"

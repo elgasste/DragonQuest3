@@ -1,5 +1,5 @@
-#if !defined( VECTOR_H )
-#define VECTOR_H
+#if !defined( DQ_VECTOR_H )
+#define DQ_VECTOR_H
 
 #include "common.h"
 

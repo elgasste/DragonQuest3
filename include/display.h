@@ -1,5 +1,5 @@
-#if !defined( DISPLAY_H )
-#define DISPLAY_H
+#if !defined( DQ_DISPLAY_H )
+#define DQ_DISPLAY_H
 
 #include "common.h"
 #include "vector.h"

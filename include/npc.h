@@ -1,5 +1,5 @@
-#if !defined( NPC_H )
-#define NPC_H
+#if !defined( DQ_NPC_H )
+#define DQ_NPC_H
 
 #include "common.h"
 #include "direction.h"

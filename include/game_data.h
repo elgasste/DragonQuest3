@@ -1,5 +1,5 @@
-#if !defined( GAME_DATA_H )
-#define GAME_DATA_H
+#if !defined( DQ_GAME_DATA_H )
+#define DQ_GAME_DATA_H
 
 #include "common.h"
 #include "platform.h"

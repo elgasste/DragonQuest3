@@ -1,5 +1,5 @@
-#if !defined( SPRITE_H )
-#define SPRITE_H
+#if !defined( DQ_SPRITE_H )
+#define DQ_SPRITE_H
 
 #include "common.h"
 #include "direction.h"

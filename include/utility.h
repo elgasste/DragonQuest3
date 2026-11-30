@@ -1,5 +1,5 @@
-#if !defined( UTILITY_H )
-#define UTILITY_H
+#if !defined( DQ_UTILITY_H )
+#define DQ_UTILITY_H
 
 #include "common.h"
 #include "vector.h"

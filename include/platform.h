@@ -1,5 +1,5 @@
-#if !defined( PLATFORM_H )
-#define PLATFORM_H
+#if !defined( DQ_PLATFORM_H )
+#define DQ_PLATFORM_H
 
 #if defined( _WIN32 )
    #define PACKED_STRUCT __pragma( pack( push, 1 ) )

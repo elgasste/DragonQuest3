@@ -1,5 +1,5 @@
-#if !defined( ENTITY_H )
-#define ENTITY_H
+#if !defined( DQ_ENTITY_H )
+#define DQ_ENTITY_H
 
 #include "common.h"
 #include "vector.h"

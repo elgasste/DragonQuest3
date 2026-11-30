@@ -1,5 +1,5 @@
-#if !defined( SPRITE_TEXTURE_SET )
-#define SPRITE_TEXTURE_SET
+#if !defined( DQ_SPRITE_TEXTURE_SET )
+#define DQ_SPRITE_TEXTURE_SET
 
 #include "common.h"
 #include "platform.h"

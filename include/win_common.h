@@ -1,5 +1,5 @@
-#if !defined( WIN_COMMON_H )
-#define WIN_COMMON_H
+#if !defined( DQ_WIN_COMMON_H )
+#define DQ_WIN_COMMON_H
 
 #define VC_EXTRALEAN
 #include <Windows.h>

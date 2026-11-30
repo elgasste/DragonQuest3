@@ -1,5 +1,5 @@
-#if !defined( STRINGS_H )
-#define STRINGS_H
+#if !defined( DQ_STRINGS_H )
+#define DQ_STRINGS_H
 
 #define STR_MAIN_WINDOW_TITLE                            "Dragon Quest 3"
 

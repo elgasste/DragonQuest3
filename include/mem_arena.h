@@ -1,5 +1,5 @@
-#if !defined( MEM_ARENA_H )
-#define MEM_ARENA_H
+#if !defined( DQ_MEM_ARENA_H )
+#define DQ_MEM_ARENA_H
 
 #include "common.h"
 

@@ -1,5 +1,5 @@
-#if !defined( FILE_H )
-#define FILE_H
+#if !defined( DQ_FILE_H )
+#define DQ_FILE_H
 
 #include "common.h"
 
