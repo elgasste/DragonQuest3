@@ -30,7 +30,7 @@ TileTextureSet_t* TileTextureSet_CreateFromGameData( MemArena_t* memArena, GameD
    tileTextureSet = (TileTextureSet_t*)MemArena_AllocMem( memArena, sizeof( TileTextureSet_t ) );
    Platform_FileSeek( file, fileOffset, 0 );
    Platform_ReadFileBytes( file, (u8*)( &textureSetInfo ), sizeof( GameDataTileTextureSetInfo_t ) );
-   tileTextureSet->textureCount = textureSetInfo.count;
+   tileTextureSet->textureCount = textureSetInfo.textureCount;
    tileTextureSet->tileSize = textureSetInfo.tileSize;
    tileTextureSet->textures = 0;
    textureDataOffset = fileOffset + sizeof( GameDataTileTextureSetInfo_t );

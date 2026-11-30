@@ -30,15 +30,6 @@ GameDataFileOffsets_t;
 END_PACKED_STRUCT
 
 PACKED_STRUCT
-typedef struct GameDataObjectOffset_t
-{
-   u32 id;
-   i32 offset;
-}
-GameDataObjectOffset_t;
-END_PACKED_STRUCT
-
-PACKED_STRUCT
 typedef struct GameDataHeader_t
 {
    char magic[4];
@@ -49,12 +40,31 @@ GameDataHeader_t;
 END_PACKED_STRUCT
 
 PACKED_STRUCT
+typedef struct GameDataObjectOffset_t
+{
+   u32 id;
+   i32 offset;
+}
+GameDataObjectOffset_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
 typedef struct GameDataTileTextureSetInfo_t
 {
-   u32 count;
+   u32 textureCount;
    u32 tileSize;
 }
 GameDataTileTextureSetInfo_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataActiveSpriteTextureSetInfo_t
+{
+   u32 textureCount;
+   u32 frameSize;
+   u32 frameCount;
+}
+GameDataActiveSpriteTextureSetInfo_t;
 END_PACKED_STRUCT
 
 typedef struct GameData_t GameData_t;
