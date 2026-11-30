@@ -803,7 +803,7 @@ internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMoc
    TileMock_t* tile;
    TileMapPortalMock_t* portal;
    NpcInfo_t* npc;
-   GameDataObjectOffset_t* offsets;
+   GameDataTileMapHeader_t* offsets;
 
    bytesWritten = 0;
    result = WriteFile( hFile, &tileMapCount, sizeof( u32 ), &bytesWritten, NULL );
@@ -820,7 +820,7 @@ internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMoc
       return False;
    }
 
-   offsets = (GameDataObjectOffset_t*)malloc( tileMapCount * sizeof( GameDataObjectOffset_t ) );
+   offsets = (GameDataTileMapHeader_t*)malloc( tileMapCount * sizeof( GameDataTileMapHeader_t ) );
    tileAccum = 0;
    portalAccum = 0;
    npcAccum = 0;
@@ -828,7 +828,7 @@ internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMoc
    {
       offsets[i].id = tileMaps[i].info.id;
       offsets[i].offset = sizeof( u32 )
-         + ( tileMapCount * sizeof( GameDataObjectOffset_t ) )
+         + ( tileMapCount * sizeof( GameDataTileMapHeader_t ) )
          + ( i * sizeof( TileMapInfoMock_t ) )
          + ( tileAccum * sizeof( TileMock_t ) )
          + ( portalAccum * sizeof( TileMapPortalMock_t ) )
@@ -838,14 +838,14 @@ internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMoc
       npcAccum += tileMaps[i].info.npcCount;
    }
 
-   result = WriteFile( hFile, offsets, tileMapCount * sizeof( GameDataObjectOffset_t ), &bytesWritten, NULL );
+   result = WriteFile( hFile, offsets, tileMapCount * sizeof( GameDataTileMapHeader_t ), &bytesWritten, NULL );
    *filePos += bytesWritten;
    if ( !result )
    {
       Platform_FatalError( "failed to write test game data file tile maps offset table." );
       return False;
    }
-   else if ( bytesWritten != tileMapCount * sizeof( GameDataObjectOffset_t ) )
+   else if ( bytesWritten != tileMapCount * sizeof( GameDataTileMapHeader_t ) )
    {
       Platform_FatalError( "failed to write test game data file tile maps offset table: wrote incorrect number of bytes." );
       return False;

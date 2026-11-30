@@ -69,7 +69,7 @@ internal void WriteValidGameData( b32 invalidTileMapOffset )
 {
    GameDataVersion_t version = { GAME_VERSION_MAJOR, GAME_VERSION_MINOR, GAME_VERSION_MAINT };
    GameDataFileOffsets_t offsets = { 32, 64, 96 };
-   GameDataObjectOffset_t mapOffsets[2] = { { 7, 16 }, { 9, 32 } };
+   GameDataTileMapHeader_t mapOffsets[2] = { { 7, 16 }, { 9, 32 } };
    u32 tileMapCount = 2;
 
    memset( g_fileData, 0, sizeof( g_fileData ) );
@@ -114,7 +114,7 @@ void test_GameData_Create_LoadsMetadataAndTileMapOffsets( void )
 {
    GameDataFileOffsets_t expectedFileOffsets = { 32, 64, 96 };
    GameData_t* gameData;
-   GameDataObjectOffset_t offset;
+   GameDataTileMapHeader_t offset;
 
    WriteValidGameData( False );
    gameData = CreateGameData();
@@ -143,12 +143,12 @@ void test_GameData_Create_LoadsMetadataAndTileMapOffsets( void )
 
 void test_GameData_SetTileMapOffsets_ReplacesOffsetsAndCount( void )
 {
-   GameDataObjectOffset_t* offsets;
+   GameDataTileMapHeader_t* offsets;
    GameData_t* gameData;
 
    WriteValidGameData( False );
    gameData = CreateGameData();
-   offsets = (GameDataObjectOffset_t*)malloc( sizeof( GameDataObjectOffset_t ) );
+   offsets = (GameDataTileMapHeader_t*)malloc( sizeof( GameDataTileMapHeader_t ) );
    offsets[0].id = 42;
    offsets[0].offset = 84;
    GameData_SetTileMapOffsets( gameData, offsets, 1 );

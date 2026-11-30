@@ -1,6 +1,7 @@
 #if !defined( MOCK_TILE_MAP_H )
 #define MOCK_TILE_MAP_H
 
+#include "../../include/game_data.h"
 #include "../../include/tile_map.h"
 
 typedef struct Tile_t
@@ -22,7 +23,7 @@ TileMapPortal_t;
 
 typedef struct TileMap_t
 {
-   TileMapInfo_t info;
+   GameDataTileMapInfo_t info;
    Tile_t* tiles;
 }
 TileMap_t;

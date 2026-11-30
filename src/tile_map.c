@@ -102,7 +102,13 @@ Direction_t TileMapPortal_GetDestinationDir( TileMapPortal_t* portal )
 
 struct TileMap_t
 {
-   TileMapInfo_t info;
+   u32 id;
+   u32 tilesX;
+   u32 tilesY;
+   u32 portalCount;
+   u32 npcCount;
+   u32 flags;
+
    Tile_t* tiles;
    TileMapPortal_t* portals;
    Npc_t* npcs;
@@ -121,11 +127,11 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
 {
    u32 tileMapCount, i, j;
    i32 chunkOffset, tileMapOffset, tileCount, tilesOffset, portalsOffset, npcsOffset, npcOffset;
-   TileMap_t *tileMap;
+   TileMap_t* tileMap;
    Npc_t* npc;
    Entity_t* entity;
    GameDataFileOffsets_t fileOffsets;
-   GameDataObjectOffset_t tileMapFileOffset;
+   GameDataTileMapHeader_t tileMapFileOffset;
    File_t* file;
    u8 *tiles, *portals;
    char msg[STRING_SIZE_DEFAULT];
@@ -142,7 +148,7 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
       {
          chunkOffset = fileOffsets.tileMaps;
          tileMapOffset = chunkOffset + tileMapFileOffset.offset;
-         if ( (i32)( tileMapOffset + sizeof( TileMapInfo_t ) ) > file->size )
+         if ( (i32)( tileMapOffset + sizeof( GameDataTileMapInfo_t ) ) > file->size )
          {
             Platform_FatalError( "game data file is too small to contain the requested tile map." );
             return 0;
@@ -153,11 +159,11 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
          tileMap->tileSizePixels = tileSizePixels;
          tileMap->portals = 0;
          Platform_FileSeek( file, tileMapOffset, 0 );
-         Platform_ReadFileBytes( file, (u8*)( &tileMap->info ), sizeof( TileMapInfo_t ) );
+         Platform_ReadFileBytes( file, (u8*)( &tileMap->id ), sizeof( GameDataTileMapInfo_t ) );
 
          // tiles
-         tileCount = (i32)( tileMap->info.tilesX * tileMap->info.tilesY );
-         tilesOffset = tileMapOffset + sizeof( TileMapInfo_t );
+         tileCount = (i32)( tileMap->tilesX * tileMap->tilesY );
+         tilesOffset = tileMapOffset + sizeof( GameDataTileMapInfo_t );
          if ( tilesOffset + (i32)( tileCount * sizeof( Tile_t ) ) > file->size )
          {
             Platform_FatalError( "game data file is too small to contain all the tile map tiles." );
@@ -172,36 +178,36 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
 
          // portals
          portalsOffset = tilesOffset + tileCount * sizeof( Tile_t );
-         if ( tileMap->info.portalCount > 0 )
+         if ( tileMap->portalCount > 0 )
          {
-            if ( portalsOffset + (i32)( tileMap->info.portalCount * sizeof( TileMapPortal_t ) ) > file->size )
+            if ( portalsOffset + (i32)( tileMap->portalCount * sizeof( TileMapPortal_t ) ) > file->size )
             {
                Platform_FatalError( "game data file is too small to contain all the tile map portals." );
                MemArena_FreeMem( memArena, tileMap );
                return 0;
             }
 
-            portals = (u8*)MemArena_AllocMem( memArena, tileMap->info.portalCount * sizeof( TileMapPortal_t ) );
+            portals = (u8*)MemArena_AllocMem( memArena, tileMap->portalCount * sizeof( TileMapPortal_t ) );
             Platform_FileSeek( file, portalsOffset, 0 );
-            Platform_ReadFileBytes( file, portals, tileMap->info.portalCount * sizeof( TileMapPortal_t ) );
+            Platform_ReadFileBytes( file, portals, tileMap->portalCount * sizeof( TileMapPortal_t ) );
             tileMap->portals = (TileMapPortal_t*)portals;
          }
 
          // NPCs
-         npcsOffset = portalsOffset + tileMap->info.portalCount * sizeof( TileMapPortal_t );
-         if ( tileMap->info.npcCount > 0 )
+         npcsOffset = portalsOffset + tileMap->portalCount * sizeof( TileMapPortal_t );
+         if ( tileMap->npcCount > 0 )
          {
-            if ( npcsOffset + (i32)( tileMap->info.npcCount * sizeof( NpcInfo_t ) ) > file->size )
+            if ( npcsOffset + (i32)( tileMap->npcCount * sizeof( NpcInfo_t ) ) > file->size )
             {
                Platform_FatalError( "game data file is too small to contain all the tile map NPCs." );
                MemArena_FreeMem( memArena, tileMap );
                return 0;
             }
 
-            tileMap->npcs = (Npc_t*)MemArena_AllocMem( memArena, tileMap->info.npcCount * Npc_GetStructSize() );
+            tileMap->npcs = (Npc_t*)MemArena_AllocMem( memArena, tileMap->npcCount * Npc_GetStructSize() );
             npcOffset = npcsOffset;
 
-            for ( j = 0; j < tileMap->info.npcCount; j++ )
+            for ( j = 0; j < tileMap->npcCount; j++ )
             {
                npc = (Npc_t*)( (u8*)tileMap->npcs + ( j * Npc_GetStructSize() ) );
                Npc_LoadFromGameData( npc, memArena, gameData, npcOffset, activeSpriteTextureSet );
@@ -231,9 +237,9 @@ void TileMap_Free( TileMap_t* tileMap, MemArena_t* memArena )
       MemArena_FreeMem( memArena, tileMap->portals );
    }
 
-   if ( tileMap->info.npcCount > 0 )
+   if ( tileMap->npcCount > 0 )
    {
-      for ( i = 0; i < tileMap->info.npcCount; i++ )
+      for ( i = 0; i < tileMap->npcCount; i++ )
       {
          Npc_Free( (Npc_t*)( (u8*)tileMap->npcs + ( i * Npc_GetStructSize() ) ), memArena );
       }
@@ -247,32 +253,32 @@ void TileMap_Free( TileMap_t* tileMap, MemArena_t* memArena )
 
 u32 TileMap_GetId( TileMap_t* tileMap )
 {
-   return tileMap->info.id;
+   return tileMap->id;
 }
 
 u32 TileMap_GetTilesX( TileMap_t* tileMap )
 {
-   return tileMap->info.tilesX;
+   return tileMap->tilesX;
 }
 
 u32 TileMap_GetTilesY( TileMap_t* tileMap )
 {
-   return tileMap->info.tilesY;
+   return tileMap->tilesY;
 }
 
 u32 TileMap_GetFlags( TileMap_t* tileMap )
 {
-   return tileMap->info.flags;
+   return tileMap->flags;
 }
 
 u32 TileMap_GetPortalCount( TileMap_t* tileMap )
 {
-   return tileMap->info.portalCount;
+   return tileMap->portalCount;
 }
 
 u32 TileMap_GetNpcCount( TileMap_t* tileMap )
 {
-   return tileMap->info.npcCount;
+   return tileMap->npcCount;
 }
 
 Npc_t* TileMap_GetNpc( TileMap_t* tileMap, u32 npcIndex )
@@ -290,7 +296,7 @@ TileMapPortal_t* TileMap_GetPortal( TileMap_t* tileMap, u32 tileIndex )
    u32 i;
    TileMapPortal_t* portal;
    
-   for ( i = 0; i < tileMap->info.portalCount; i++ )
+   for ( i = 0; i < tileMap->portalCount; i++ )
    {
       portal = &tileMap->portals[i];
       
@@ -343,13 +349,13 @@ void TileMap_AnchorViewportToPointUnits( TileMap_t* tileMap, u32 x, u32 y )
    halfViewportW = (i32)( viewport.w / 2 );
    halfViewportH = (i32)( viewport.h / 2 );
 
-   tileMapW = (i32)tileMap->info.tilesX * (i32)tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL;
-   tileMapH = (i32)tileMap->info.tilesY * (i32)tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL;
+   tileMapW = (i32)tileMap->tilesX * (i32)tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL;
+   tileMapH = (i32)tileMap->tilesY * (i32)tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL;
 
    newViewportX = (i32)x - halfViewportW;
    newViewportY = (i32)y - halfViewportH;
 
-   if ( !TILEMAP_GET_WRAPS( tileMap->info.flags ) )
+   if ( !TILEMAP_GET_WRAPS( tileMap->flags ) )
    {
       if ( viewport.w >= tileMapW )
       {
@@ -398,8 +404,8 @@ void TileMap_WrapEntityPosition( TileMap_t* tileMap, Entity_t* entity )
    i32 mapWidth, mapHeight;
 
    entityRect = Entity_GetRect( entity );
-   mapWidth = (i32)tileMap->info.tilesX * (i32)tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL;
-   mapHeight = (i32)tileMap->info.tilesY * (i32)tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL;
+   mapWidth = (i32)tileMap->tilesX * (i32)tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL;
+   mapHeight = (i32)tileMap->tilesY * (i32)tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL;
 
    if ( mapWidth > 0 )
    {
@@ -430,9 +436,9 @@ u32 TileMap_GetTileIndexForEntity( TileMap_t* tileMap, Entity_t* entity )
    tileX = Utility_FloorDiv32i( entityRect.x + ( entityRect.w / 2 ), tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL );
    tileY = Utility_FloorDiv32i( entityRect.y + ( entityRect.h / 2 ), tileMap->tileSizePixels * WORLD_UNITS_PER_PIXEL );
 
-   tilesX = (i32)tileMap->info.tilesX;
-   tilesY = (i32)tileMap->info.tilesY;
-   if ( TILEMAP_GET_WRAPS( tileMap->info.flags ) )
+   tilesX = (i32)tileMap->tilesX;
+   tilesY = (i32)tileMap->tilesY;
+   if ( TILEMAP_GET_WRAPS( tileMap->flags ) )
    {
       tileX %= tilesX;
       tileY %= tilesY;
@@ -446,7 +452,7 @@ u32 TileMap_GetTileIndexForEntity( TileMap_t* tileMap, Entity_t* entity )
       }
    }
 
-   return (u32)tileY * tileMap->info.tilesX + (u32)tileX;
+   return (u32)tileY * tileMap->tilesX + (u32)tileX;
 }
 
 void TileMap_CenterEntityInTile( TileMap_t* tileMap, Entity_t* entity, u32 tileIndex )
@@ -455,8 +461,8 @@ void TileMap_CenterEntityInTile( TileMap_t* tileMap, Entity_t* entity, u32 tileI
    i32 entityCenterOffsetX, entityCenterOffsetY;
    Vector4i32_t entityRect;
 
-   tileX = tileIndex % tileMap->info.tilesX;
-   tileY = tileIndex / tileMap->info.tilesX;
+   tileX = tileIndex % tileMap->tilesX;
+   tileY = tileIndex / tileMap->tilesX;
 
    entityRect = Entity_GetRect( entity );
    entityCenterOffsetX = (i32)( entityRect.w / 2 );
