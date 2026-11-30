@@ -14,14 +14,14 @@ TileTextureSet_t* TileTextureSet_CreateFromGameData( MemArena_t* memArena, GameD
 {
    i32 fileOffset, textureDataOffset, textureDataSize;
    GameDataFileOffsets_t fileOffsets;
-   GameDataTileTextureSetInfo_t textureSetInfo;
+   GameDataTileTextureSetHeader_t textureSetInfo;
    TileTextureSet_t* tileTextureSet;
    File_t* file;
 
    file = GameData_GetFile( gameData );
    fileOffsets = GameData_GetFileOffsets( gameData );
    fileOffset = fileOffsets.tileTextureSet;
-   if ( (i32)( fileOffset + sizeof( GameDataTileTextureSetInfo_t ) ) > file->size )
+   if ( (i32)( fileOffset + sizeof( GameDataTileTextureSetHeader_t ) ) > file->size )
    {
       Platform_FatalError( "game data file is too small to contain tile texture set info." );
       return 0;
@@ -29,11 +29,11 @@ TileTextureSet_t* TileTextureSet_CreateFromGameData( MemArena_t* memArena, GameD
 
    tileTextureSet = (TileTextureSet_t*)MemArena_AllocMem( memArena, sizeof( TileTextureSet_t ) );
    Platform_FileSeek( file, fileOffset, 0 );
-   Platform_ReadFileBytes( file, (u8*)( &textureSetInfo ), sizeof( GameDataTileTextureSetInfo_t ) );
+   Platform_ReadFileBytes( file, (u8*)( &textureSetInfo ), sizeof( GameDataTileTextureSetHeader_t ) );
    tileTextureSet->textureCount = textureSetInfo.textureCount;
    tileTextureSet->tileSize = textureSetInfo.tileSize;
    tileTextureSet->textures = 0;
-   textureDataOffset = fileOffset + sizeof( GameDataTileTextureSetInfo_t );
+   textureDataOffset = fileOffset + sizeof( GameDataTileTextureSetHeader_t );
 
    if ( tileTextureSet->textureCount > 0 )
    {

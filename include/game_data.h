@@ -49,22 +49,22 @@ GameDataObjectOffset_t;
 END_PACKED_STRUCT
 
 PACKED_STRUCT
-typedef struct GameDataTileTextureSetInfo_t
+typedef struct GameDataTileTextureSetHeader_t
 {
    u32 textureCount;
    u32 tileSize;
 }
-GameDataTileTextureSetInfo_t;
+GameDataTileTextureSetHeader_t;
 END_PACKED_STRUCT
 
 PACKED_STRUCT
-typedef struct GameDataActiveSpriteTextureSetInfo_t
+typedef struct GameDataActiveSpriteTextureSetHeader_t
 {
    u32 textureCount;
    u32 frameSize;
    u32 frameCount;
 }
-GameDataActiveSpriteTextureSetInfo_t;
+GameDataActiveSpriteTextureSetHeader_t;
 END_PACKED_STRUCT
 
 typedef struct GameData_t GameData_t;

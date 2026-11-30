@@ -27,7 +27,7 @@ ActiveSpriteTextureSet_t* ActiveSpriteTextureSet_CreateFromGameData( MemArena_t*
    file = GameData_GetFile( gameData );
    fileOffsets = GameData_GetFileOffsets( gameData );
    fileOffset = fileOffsets.activeSpriteTextureSet;
-   if ( (i32)( fileOffset + sizeof( GameDataActiveSpriteTextureSetInfo_t ) ) > file->size )
+   if ( (i32)( fileOffset + sizeof( GameDataActiveSpriteTextureSetHeader_t ) ) > file->size )
    {
       Platform_FatalError( "game data file is too small to contain sprite texture set info." );
       return 0;
@@ -35,13 +35,13 @@ ActiveSpriteTextureSet_t* ActiveSpriteTextureSet_CreateFromGameData( MemArena_t*
 
    textureSet = (ActiveSpriteTextureSet_t*)MemArena_AllocMem( memArena, sizeof( ActiveSpriteTextureSet_t ) );
    Platform_FileSeek( file, fileOffset, 0 );
-   GameDataActiveSpriteTextureSetInfo_t info;
-   Platform_ReadFileBytes( file, (u8*)&info, sizeof( GameDataActiveSpriteTextureSetInfo_t ) );
+   GameDataActiveSpriteTextureSetHeader_t info;
+   Platform_ReadFileBytes( file, (u8*)&info, sizeof( GameDataActiveSpriteTextureSetHeader_t ) );
    textureSet->textureCount = info.textureCount;
    textureSet->frameSize = info.frameSize;
    textureSet->frameCount = info.frameCount;
    textureSet->textures = 0;
-   textureDataOffset = fileOffset + sizeof( GameDataActiveSpriteTextureSetInfo_t );
+   textureDataOffset = fileOffset + sizeof( GameDataActiveSpriteTextureSetHeader_t );
 
    if ( textureSet->textureCount > 0 )
    {

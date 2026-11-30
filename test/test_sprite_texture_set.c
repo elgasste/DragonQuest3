@@ -70,7 +70,7 @@ internal ActiveSpriteTextureSet_t* LoadTextureSet( void )
 
 internal void WriteTextureSet( u32 count, u32 frameSize, u32 frameCount, const u32* textures )
 {
-	GameDataActiveSpriteTextureSetInfo_t fileTextureSet;
+	GameDataActiveSpriteTextureSetHeader_t fileTextureSet;
 	size_t textureCount;
 
 	fileTextureSet.textureCount = count;
@@ -105,7 +105,7 @@ void test_ActiveSpriteTextureSet_Create_LoadsHeaderAndTextures( void )
 	u32 expectedTextures[8] = { 10, 20, 30, 40, 50, 60, 70, 80 };
 	ActiveSpriteTextureSet_t* textureSet;
 
-	g_file.size = sizeof( GameDataActiveSpriteTextureSetInfo_t ) + sizeof( expectedTextures );
+	g_file.size = sizeof( GameDataActiveSpriteTextureSetHeader_t ) + sizeof( expectedTextures );
 	WriteTextureSet( 1, 1, 2, expectedTextures );
 	textureSet = LoadTextureSet();
 
@@ -124,7 +124,7 @@ void test_ActiveSpriteTextureSet_Create_ZeroCountDoesNotAllocateTextures( void )
 {
 	ActiveSpriteTextureSet_t* textureSet;
 
-	g_file.size = sizeof( GameDataActiveSpriteTextureSetInfo_t );
+	g_file.size = sizeof( GameDataActiveSpriteTextureSetHeader_t );
 	WriteTextureSet( 0, 16, 2, 0 );
 	textureSet = LoadTextureSet();
 
@@ -142,7 +142,7 @@ void test_ActiveSpriteTextureSet_Create_RejectsTruncatedTextures( void )
 	u32 texture = 42;
 	ActiveSpriteTextureSet_t* textureSet;
 
-	g_file.size = sizeof( GameDataActiveSpriteTextureSetInfo_t ) + sizeof( texture );
+	g_file.size = sizeof( GameDataActiveSpriteTextureSetHeader_t ) + sizeof( texture );
 	WriteTextureSet( 1, 1, 2, &texture );
 	textureSet = LoadTextureSet();
 
@@ -157,7 +157,7 @@ void test_ActiveSpriteTextureSet_Free_ReleasesTextureSetAndTextures( void )
 	u32 textures[8] = { 0 };
 	ActiveSpriteTextureSet_t* textureSet;
 
-	g_file.size = sizeof( GameDataActiveSpriteTextureSetInfo_t ) + sizeof( textures );
+	g_file.size = sizeof( GameDataActiveSpriteTextureSetHeader_t ) + sizeof( textures );
 	WriteTextureSet( 1, 1, 2, textures );
 	textureSet = LoadTextureSet();
 	ActiveSpriteTextureSet_Free( textureSet, (MemArena_t*)1 );

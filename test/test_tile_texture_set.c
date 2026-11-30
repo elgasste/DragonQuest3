@@ -92,7 +92,7 @@ internal GameData_t CreateGameData( i32 tileTextureSetOffset )
 
 internal void WriteTileTextureSetInfo( i32 offset, u32 count, u32 tileSize )
 {
-   GameDataTileTextureSetInfo_t info = { count, tileSize };
+   GameDataTileTextureSetHeader_t info = { count, tileSize };
    memcpy( g_fileData + offset, &info, sizeof( info ) );
 }
 
@@ -130,7 +130,7 @@ void test_TileTextureSet_Create_WithNoTextures_DoesNotAllocateTextureData( void 
    TileTextureSet_t* textureSet;
 
    WriteTileTextureSetInfo( 16, 0, 16 );
-   g_file.size = 16 + sizeof( GameDataTileTextureSetInfo_t );
+   g_file.size = 16 + sizeof( GameDataTileTextureSetHeader_t );
 
    textureSet = TileTextureSet_CreateFromGameData( (MemArena_t*)1, &gameData );
 
@@ -147,7 +147,7 @@ void test_TileTextureSet_Create_WhenInfoIsTruncated_ReturnsNullAndFreesStruct( v
    GameData_t gameData = CreateGameData( 16 );
    TileTextureSet_t* textureSet;
 
-   g_file.size = 16 + sizeof( GameDataTileTextureSetInfo_t ) - 1;
+   g_file.size = 16 + sizeof( GameDataTileTextureSetHeader_t ) - 1;
 
    textureSet = TileTextureSet_CreateFromGameData( (MemArena_t*)1, &gameData );
 
