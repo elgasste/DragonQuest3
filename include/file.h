@@ -10,4 +10,4 @@ typedef struct File_t
 }
 File_t;
 
-#endif // FILE_H
+#endif // DQ_FILE_H

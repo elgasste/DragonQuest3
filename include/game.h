@@ -64,4 +64,4 @@ void Game_TicPhysics( Game_t* game );
 // game_render.c
 void Game_Render( Game_t* game );
 
-#endif // GAME_H
+#endif // DQ_GAME_H

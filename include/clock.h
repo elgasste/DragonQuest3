@@ -23,4 +23,4 @@ u32 Clock_GetLagFrameCount( Clock_t *clock );
 void Clock_StartFrame( Clock_t* clock );
 void Clock_EndFrame( Clock_t* clock );
 
-#endif // CLOCK_H
+#endif // DQ_CLOCK_H

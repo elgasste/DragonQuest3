@@ -27,4 +27,4 @@ void ActiveSprite_SetFrameDurationSec( ActiveSprite_t* activeSprite, r32 frameDu
 
 void ActiveSprite_Tic( ActiveSprite_t* activeSprite, r32 deltaSec );
 
-#endif // SPRITE_H
+#endif // DQ_SPRITE_H

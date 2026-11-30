@@ -5,4 +5,4 @@
 #define GAME_VERSION_MINOR  0
 #define GAME_VERSION_MAINT  1
 
-#endif // VERSION_H
+#endif // DQ_VERSION_H

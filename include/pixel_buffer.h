@@ -16,4 +16,4 @@ u32* PixelBuffer_GetPixels( PixelBuffer_t* buffer );
 
 void PixelBuffer_ClearColor( PixelBuffer_t* buffer, u32 color );
 
-#endif // PIXEL_BUFFER_H
+#endif // DQ_PIXEL_BUFFER_H

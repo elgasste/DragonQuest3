@@ -14,4 +14,4 @@ typedef enum Direction_t
 }
 Direction_t;
 
-#endif // DIRECTION_H
+#endif // DQ_DIRECTION_H

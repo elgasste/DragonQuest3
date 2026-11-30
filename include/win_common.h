@@ -58,4 +58,4 @@ void ToggleDiagnosticsWindow( void );
 // win_test_game_data.c
 void WriteTestGameDataFile( const char *filePath );
 
-#endif // WIN_COMMON_H
+#endif // DQ_WIN_COMMON_H

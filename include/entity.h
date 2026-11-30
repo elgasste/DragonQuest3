@@ -27,4 +27,4 @@ void Entity_SetTileIndex( Entity_t* entity, u32 tileIndex );
 void Entity_SetSprite( Entity_t* entity, ActiveSprite_t* sprite );
 void Entity_SetSpriteOffset( Entity_t* entity, i32 offsetX, i32 offsetY );
 
-#endif // ENTITY_H
+#endif // DQ_ENTITY_H

@@ -25,4 +25,4 @@ u32 TileTextureSet_GetCount( TileTextureSet_t* tileTextureSet );
 u32 TileTextureSet_GetTileSize( TileTextureSet_t* tileTextureSet );
 u32* TileTextureSet_GetTexture( TileTextureSet_t* tileTextureSet, u32 index );
 
-#endif // TILE_TEXTURE_SET_H
+#endif // DQ_TILE_TEXTURE_SET_H

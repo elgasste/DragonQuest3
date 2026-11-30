@@ -11,4 +11,4 @@
 #define STR_WIN_DIAGNOSTICS_FASTMOVE_ENABLED             "Fast Movement Enabled"
 #define STR_WIN_DIAGNOSTICS_FASTMOVE_DISABLED            "Fast Movement Disabled"
 
-#endif // STRINGS_H
+#endif // DQ_STRINGS_H

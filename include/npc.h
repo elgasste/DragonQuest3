@@ -45,4 +45,4 @@ void Npc_SetWanders( Npc_t* npc, b32 wanders );
 
 void Npc_Tic( Npc_t* npc );
 
-#endif // NPC_H
+#endif // DQ_NPC_H

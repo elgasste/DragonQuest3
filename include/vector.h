@@ -19,4 +19,4 @@ typedef struct Vector4i32_t
 }
 Vector4i32_t;
 
-#endif // VECTOR_H
+#endif // DQ_VECTOR_H

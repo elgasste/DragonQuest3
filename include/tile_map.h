@@ -94,4 +94,4 @@ u32 TileMap_GetTileIndexForEntity( TileMap_t* tileMap, Entity_t* entity );
 void TileMap_WrapEntityPosition( TileMap_t* tileMap, Entity_t* entity );
 void TileMap_CenterEntityInTile( TileMap_t* tileMap, Entity_t* entity, u32 tileIndex );
 
-#endif // TILE_MAP_H
+#endif // DQ_TILE_MAP_H

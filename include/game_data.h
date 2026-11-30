@@ -38,6 +38,16 @@ typedef struct GameDataObjectOffset_t
 GameDataObjectOffset_t;
 END_PACKED_STRUCT
 
+PACKED_STRUCT
+typedef struct GameDataHeader_t
+{
+   char magic[4];
+   GameDataVersion_t version;
+   GameDataFileOffsets_t fileOffsets;
+}
+GameDataHeader_t;
+END_PACKED_STRUCT
+
 typedef struct GameData_t GameData_t;
 size_t GameData_GetStructSize( void );
 GameData_t* GameData_Create( MemArena_t* memArena, const char* filePath );
@@ -51,4 +61,4 @@ u32 GameData_GetTileMapCount( GameData_t* gameData );
 
 void GameData_SetTileMapOffsets( GameData_t* gameData, GameDataObjectOffset_t* offsets, u32 count );
 
-#endif // GAME_DATA_H
+#endif // DQ_GAME_DATA_H

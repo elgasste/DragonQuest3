@@ -6,20 +6,10 @@
 #include "platform.h"
 #include "version.h"
 
-PACKED_STRUCT
-typedef struct GameDataMetaData_t
-{
-   char magic[4];
-   GameDataVersion_t version;
-   GameDataFileOffsets_t fileOffsets;
-}
-GameDataMetaData_t;
-END_PACKED_STRUCT
-
 struct GameData_t
 {
    File_t* file;
-   GameDataMetaData_t metaData;
+   GameDataHeader_t header;
 
    GameDataObjectOffset_t* tileMapOffsets;
    u32 tileMapCount;
@@ -69,12 +59,12 @@ File_t* GameData_GetFile( GameData_t* gameData )
 
 GameDataVersion_t GameData_GetVersion( GameData_t* gameData )
 {
-   return gameData->metaData.version;
+   return gameData->header.version;
 }
 
 GameDataFileOffsets_t GameData_GetFileOffsets( GameData_t* gameData )
 {
-   return gameData->metaData.fileOffsets;
+   return gameData->header.fileOffsets;
 }
 
 GameDataObjectOffset_t GameData_GetTileMapOffset( GameData_t* gameData, u32 tileMapId )
@@ -111,39 +101,39 @@ internal b32 GameData_LoadMetaData( GameData_t* gameData )
    File_t* file;
 
    file = GameData_GetFile( gameData );
-   if ( file->size < (i32)sizeof( GameDataMetaData_t ) )
+   if ( file->size < (i32)sizeof( GameDataHeader_t ) )
    {
       Platform_FatalError( "game data file is too small to contain meta data." );
       return False;
    }
 
    Platform_FileSeek( file, 0, 0 );
-   Platform_ReadFileBytes( file, (u8*)&gameData->metaData, sizeof( GameDataMetaData_t ) );
+   Platform_ReadFileBytes( file, (u8*)&gameData->header, sizeof( GameDataHeader_t ) );
 
-   if ( strncmp( gameData->metaData.magic, GAME_DATA_MAGIC, 4 ) != 0 )
+   if ( strncmp( gameData->header.magic, GAME_DATA_MAGIC, 4 ) != 0 )
    {
       Platform_FatalError( "game data file has an invalid magic number." );
       return False;
    }
 
-   if ( gameData->metaData.version.major != GAME_VERSION_MAJOR ||
-        gameData->metaData.version.minor != GAME_VERSION_MINOR ||
-        gameData->metaData.version.maint != GAME_VERSION_MAINT )
+   if ( gameData->header.version.major != GAME_VERSION_MAJOR ||
+        gameData->header.version.minor != GAME_VERSION_MINOR ||
+        gameData->header.version.maint != GAME_VERSION_MAINT )
    {
       Platform_FatalError( "game data file has an incompatible version." );
       return False;
    }
-   else if ( gameData->metaData.fileOffsets.activeSpriteTextureSet >= file->size )
+   else if ( gameData->header.fileOffsets.activeSpriteTextureSet >= file->size )
    {
       Platform_FatalError( "game data file has an invalid active sprite texture set offset." );
       return False;
    }
-   else if ( gameData->metaData.fileOffsets.tileTextureSet >= file->size )
+   else if ( gameData->header.fileOffsets.tileTextureSet >= file->size )
    {
       Platform_FatalError( "game data file has an invalid tile texture set offset." );
       return False;
    }
-   else if ( gameData->metaData.fileOffsets.tileMaps >= file->size )
+   else if ( gameData->header.fileOffsets.tileMaps >= file->size )
    {
       Platform_FatalError( "game data file has an invalid tile maps offset." );
       return False;
@@ -156,18 +146,18 @@ internal b32 GameData_LoadTileMapOffsets( GameData_t* gameData, MemArena_t* memA
 {
    u32 tileMapOffsetsOffset, tileMapCount, i;
 
-   if ( (i32)( gameData->metaData.fileOffsets.tileMaps + sizeof( u32 ) ) > gameData->file->size )
+   if ( (i32)( gameData->header.fileOffsets.tileMaps + sizeof( u32 ) ) > gameData->file->size )
    {
       Platform_FatalError( "game data file is too small to contain tile map metadata." );
       return False;
    }
 
    // first 4 bytes are the number of tile maps
-   Platform_FileSeek( gameData->file, gameData->metaData.fileOffsets.tileMaps, 0 );
+   Platform_FileSeek( gameData->file, gameData->header.fileOffsets.tileMaps, 0 );
    Platform_ReadFileBytes( gameData->file, (u8*)&( tileMapCount ), sizeof( u32 ) );
 
    // next series of bytes are a mapping of tile map IDs to chunk offsets
-   tileMapOffsetsOffset = gameData->metaData.fileOffsets.tileMaps + sizeof( u32 );
+   tileMapOffsetsOffset = gameData->header.fileOffsets.tileMaps + sizeof( u32 );
    if ( (i32)( tileMapOffsetsOffset + ( tileMapCount * sizeof( GameDataObjectOffset_t ) ) ) > gameData->file->size )
    {
       Platform_FatalError( "game data file is too small to contain tile map chunk offsets." );
@@ -180,7 +170,7 @@ internal b32 GameData_LoadTileMapOffsets( GameData_t* gameData, MemArena_t* memA
    {
       Platform_ReadFileBytes( gameData->file, (u8*)&( gameData->tileMapOffsets[i] ), sizeof( GameDataObjectOffset_t ) );
 
-      if ( gameData->metaData.fileOffsets.tileMaps + gameData->tileMapOffsets[i].offset >= gameData->file->size )
+      if ( gameData->header.fileOffsets.tileMaps + gameData->tileMapOffsets[i].offset >= gameData->file->size )
       {
          Platform_FatalError( "game data file has an invalid tile map offset." );
          MemArena_FreeMem( memArena, gameData->tileMapOffsets );

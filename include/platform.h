@@ -42,4 +42,4 @@ void Platform_CloseFile( File_t* file );
 void Platform_ReadFileBytes( File_t* file, u8 *buffer, size_t size );
 void Platform_FileSeek( File_t* file, i32 offset, i32 origin );
 
-#endif // PLATFORM_H
+#endif // DQ_PLATFORM_H

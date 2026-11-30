@@ -27,4 +27,4 @@ u32 ActiveSpriteTextureSet_GetFrameSize( ActiveSpriteTextureSet_t* textureSet );
 u32 ActiveSpriteTextureSet_GetFrameCount( ActiveSpriteTextureSet_t* textureSet );
 u32* ActiveSpriteTextureSet_GetTexture( ActiveSpriteTextureSet_t* textureSet, u32 index );
 
-#endif // SPRITE_TEXTURE_SET
+#endif // DQ_SPRITE_TEXTURE_SET
