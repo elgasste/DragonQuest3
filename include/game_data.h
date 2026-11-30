@@ -48,6 +48,15 @@ typedef struct GameDataHeader_t
 GameDataHeader_t;
 END_PACKED_STRUCT
 
+PACKED_STRUCT
+typedef struct GameDataTileTextureSetInfo_t
+{
+   u32 count;
+   u32 tileSize;
+}
+GameDataTileTextureSetInfo_t;
+END_PACKED_STRUCT
+
 typedef struct GameData_t GameData_t;
 size_t GameData_GetStructSize( void );
 GameData_t* GameData_Create( MemArena_t* memArena, const char* filePath );

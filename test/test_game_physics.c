@@ -298,7 +298,7 @@ void TileMap_WrapEntityPosition( TileMap_t* tileMap, Entity_t* entity )
 
 u32 TileTextureSet_GetTileSize( TileTextureSet_t* tileTextureSet )
 {
-   return tileTextureSet->info.tileSize;
+   return tileTextureSet->tileSize;
 }
 
 u32 TileMap_GetTileIndexForEntity( TileMap_t* tileMap, Entity_t* entity )
@@ -356,7 +356,7 @@ void setUp( void )
    {
       g_tiles[i].isPassable = True;
    }
-   g_textureSet.info.tileSize = 16;
+   g_textureSet.tileSize = 16;
    g_player.entity = &g_entity;
    g_players[0].entity = &g_entity;
    g_players[1].entity = &g_playerEntity2;
