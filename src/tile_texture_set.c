@@ -21,11 +21,6 @@ TileTextureSet_t* TileTextureSet_CreateFromGameData( MemArena_t* memArena, GameD
    file = GameData_GetFile( gameData );
    fileOffsets = GameData_GetFileOffsets( gameData );
    fileOffset = fileOffsets.tileTextureSet;
-   if ( (i32)( fileOffset + sizeof( GameDataTileTextureSetHeader_t ) ) > file->size )
-   {
-      Platform_FatalError( "game data file is too small to contain tile texture set info." );
-      return 0;
-   }
 
    tileTextureSet = (TileTextureSet_t*)MemArena_AllocMem( memArena, sizeof( TileTextureSet_t ) );
    Platform_FileSeek( file, fileOffset, 0 );

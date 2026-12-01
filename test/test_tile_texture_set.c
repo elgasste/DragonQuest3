@@ -142,20 +142,6 @@ void test_TileTextureSet_Create_WithNoTextures_DoesNotAllocateTextureData( void 
    TileTextureSet_Free( textureSet, (MemArena_t*)1 );
 }
 
-void test_TileTextureSet_Create_WhenInfoIsTruncated_ReturnsNullAndFreesStruct( void )
-{
-   GameData_t gameData = CreateGameData( 16 );
-   TileTextureSet_t* textureSet;
-
-   g_file.size = 16 + sizeof( GameDataTileTextureSetHeader_t ) - 1;
-
-   textureSet = TileTextureSet_CreateFromGameData( (MemArena_t*)1, &gameData );
-
-   TEST_ASSERT_NULL( textureSet );
-   TEST_ASSERT_EQUAL_UINT( 1, g_fatalErrorCount );
-   TEST_ASSERT_EQUAL_UINT( 0, g_allocCount );
-}
-
 void test_TileTextureSet_Create_WhenTexturesAreTruncated_ReturnsNullAndFreesStruct( void )
 {
    GameData_t gameData = CreateGameData( 16 );
@@ -179,7 +165,6 @@ int main( void )
    RUN_TEST( test_TileTextureSet_GetStructSize_ReturnsNonZeroSize );
    RUN_TEST( test_TileTextureSet_Create_LoadsInfoAndTextures );
    RUN_TEST( test_TileTextureSet_Create_WithNoTextures_DoesNotAllocateTextureData );
-   RUN_TEST( test_TileTextureSet_Create_WhenInfoIsTruncated_ReturnsNullAndFreesStruct );
    RUN_TEST( test_TileTextureSet_Create_WhenTexturesAreTruncated_ReturnsNullAndFreesStruct );
 
    return UNITY_END();

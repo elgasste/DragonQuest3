@@ -16,6 +16,8 @@ struct GameData_t
 
 internal b32 GameData_LoadMetaData( GameData_t* gameData );
 internal b32 GameData_LoadTileMapOffsets( GameData_t* gameData, MemArena_t* memArena );
+internal b32 GameData_IsValid( GameData_t* gameData, MemArena_t* memArena );
+internal b32 GameData_CheckValidFileOffsets( GameData_t* gameData, MemArena_t* memArena );
 
 size_t GameData_GetStructSize( void )
 {
@@ -30,7 +32,8 @@ GameData_t* GameData_Create( MemArena_t* memArena, const char* filePath )
    Platform_OpenFile(gameData->file, filePath );
 
    if ( !GameData_LoadMetaData( gameData ) ||
-        !GameData_LoadTileMapOffsets( gameData, memArena ) )
+        !GameData_LoadTileMapOffsets( gameData, memArena ) ||
+        !GameData_IsValid( gameData, memArena ) )
    {
       Platform_FatalError( "failed to load game data." );
       Platform_CloseFile( gameData->file );
@@ -144,9 +147,9 @@ internal b32 GameData_LoadMetaData( GameData_t* gameData )
 internal b32 GameData_LoadTileMapOffsets( GameData_t* gameData, MemArena_t* memArena )
 {
    u32 tileMapOffsetsOffset, i;
-   GameDataTileMapHeaderSet_t tileMapHeaders;
+   GameDataTileMapHeaderSet_t tileMapHeaderSet;
 
-   if ( (i32)( gameData->header.fileOffsets.tileMaps + sizeof( tileMapHeaders.tileMapCount ) ) > gameData->file->size )
+   if ( gameData->header.fileOffsets.tileMaps + (i32)sizeof( GameDataTileMapHeaderSet_t ) > gameData->file->size )
    {
       Platform_FatalError( "game data file is too small to contain tile map metadata." );
       return False;
@@ -154,30 +157,75 @@ internal b32 GameData_LoadTileMapOffsets( GameData_t* gameData, MemArena_t* memA
 
    // first 4 bytes are the number of tile maps
    Platform_FileSeek( gameData->file, gameData->header.fileOffsets.tileMaps, 0 );
-   Platform_ReadFileBytes( gameData->file, (u8*)&( tileMapHeaders.tileMapCount ), sizeof( u32 ) );
+   Platform_ReadFileBytes( gameData->file, (u8*)&( tileMapHeaderSet.tileMapCount ), sizeof( u32 ) );
 
    // next series of bytes are a mapping of tile map IDs to chunk offsets
    tileMapOffsetsOffset = gameData->header.fileOffsets.tileMaps + sizeof( u32 );
-   if ( (i32)( tileMapOffsetsOffset + ( tileMapHeaders.tileMapCount * sizeof( GameDataTileMapHeader_t ) ) ) > gameData->file->size )
+   if ( (i32)( tileMapOffsetsOffset + ( tileMapHeaderSet.tileMapCount * sizeof( GameDataTileMapHeader_t ) ) ) > gameData->file->size )
    {
       Platform_FatalError( "game data file is too small to contain tile map chunk offsets." );
       return False;
    }
 
-   tileMapHeaders.tileMapHeaders = (GameDataTileMapHeader_t*)MemArena_AllocMem( memArena, tileMapHeaders.tileMapCount * sizeof( GameDataTileMapHeader_t ) );
+   tileMapHeaderSet.tileMapHeaders = (GameDataTileMapHeader_t*)MemArena_AllocMem( memArena, tileMapHeaderSet.tileMapCount * sizeof( GameDataTileMapHeader_t ) );
 
-   for ( i = 0; i < tileMapHeaders.tileMapCount; i++ )
+   for ( i = 0; i < tileMapHeaderSet.tileMapCount; i++ )
    {
-      Platform_ReadFileBytes( gameData->file, (u8*)&( tileMapHeaders.tileMapHeaders[i] ), sizeof( GameDataTileMapHeader_t ) );
+      Platform_ReadFileBytes( gameData->file, (u8*)&( tileMapHeaderSet.tileMapHeaders[i] ), sizeof( GameDataTileMapHeader_t ) );
+   }
 
-      if ( gameData->header.fileOffsets.tileMaps + tileMapHeaders.tileMapHeaders[i].offset >= gameData->file->size )
+   gameData->tileMapHeaders = tileMapHeaderSet;
+   return True;
+}
+
+internal b32 GameData_IsValid( GameData_t* gameData, MemArena_t* memArena )
+{
+   // MUFFINS:
+   //
+   // 1 - make sure the file offsets are valid
+   // 2 - tile texture set
+   //      - TODO
+   // 3 - active sprite texture set
+   //      - TODO
+   // 4 - tile maps
+   //      - TODO
+
+   if ( !GameData_CheckValidFileOffsets( gameData, memArena ) )
+   {
+      return False;
+   }
+
+   return True;
+}
+
+internal b32 GameData_CheckValidFileOffsets( GameData_t* gameData, MemArena_t* memArena )
+{
+   u32 i;
+
+   // tile texture set
+   if ( gameData->header.fileOffsets.tileTextureSet > gameData->file->size )
+   {
+      Platform_FatalError( "game data file has an invalid tile texture set offset." );
+      return False;
+   }
+
+   // active sprite texture set
+   if ( gameData->header.fileOffsets.activeSpriteTextureSet > gameData->file->size )
+   {
+      Platform_FatalError( "game data file has an invalid active sprite texture set offset." );
+      return False;
+   }
+
+   // tile maps
+   for ( i = 0; i < gameData->tileMapHeaders.tileMapCount; i++ )
+   {
+      if ( gameData->header.fileOffsets.tileMaps + gameData->tileMapHeaders.tileMapHeaders[i].offset >= gameData->file->size )
       {
          Platform_FatalError( "game data file has an invalid tile map offset." );
-         MemArena_FreeMem( memArena, tileMapHeaders.tileMapHeaders );
+         MemArena_FreeMem( memArena, gameData->tileMapHeaders.tileMapHeaders );
          return False;
       }
    }
 
-   gameData->tileMapHeaders = tileMapHeaders;
    return True;
 }

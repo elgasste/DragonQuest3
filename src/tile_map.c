@@ -146,11 +146,6 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
       {
          chunkOffset = fileOffsets.tileMaps;
          tileMapOffset = chunkOffset + tileMapFileOffset.offset;
-         if ( (i32)( tileMapOffset + sizeof( GameDataTileMapInfo_t ) ) > file->size )
-         {
-            Platform_FatalError( "game data file is too small to contain the requested tile map." );
-            return 0;
-         }
 
          // tile map
          tileMap = (TileMap_t*)MemArena_AllocMem( memArena, TileMap_GetStructSize() );
