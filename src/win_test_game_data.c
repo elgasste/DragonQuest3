@@ -77,7 +77,7 @@ typedef struct TileMapMock_t
    TileMapInfoMock_t info;
    TileMock_t* tiles;
    TileMapPortalMock_t* portals;
-   NpcInfo_t* npcs;
+   GameDataNpcInfo_t* npcs;
 }
 TileMapMock_t;
 
@@ -450,7 +450,7 @@ internal TileMapMock_t* CreateTestTileMaps( u32* tileMapCount )
    TILEMAP_SET_AFFECTS_DAYLIGHT( curTileMap->info.flags );
 
    curTileMap->info.npcCount = 1;
-   curTileMap->npcs = (NpcInfo_t*)malloc( sizeof( NpcInfo_t ) );
+   curTileMap->npcs = (GameDataNpcInfo_t*)malloc( sizeof( GameDataNpcInfo_t ) );
    curTileMap->npcs[0].tileIndex = 5657;
    curTileMap->npcs[0].w = 12 * WORLD_UNITS_PER_PIXEL;
    curTileMap->npcs[0].h = 12 * WORLD_UNITS_PER_PIXEL;
@@ -802,7 +802,7 @@ internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMoc
    BOOL result;
    TileMock_t* tile;
    TileMapPortalMock_t* portal;
-   NpcInfo_t* npc;
+   GameDataNpcInfo_t* npc;
    GameDataTileMapHeader_t* offsets;
 
    bytesWritten = 0;
@@ -832,7 +832,7 @@ internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMoc
          + ( i * sizeof( TileMapInfoMock_t ) )
          + ( tileAccum * sizeof( TileMock_t ) )
          + ( portalAccum * sizeof( TileMapPortalMock_t ) )
-         + ( npcAccum * sizeof( NpcInfo_t ) );
+         + ( npcAccum * sizeof( GameDataNpcInfo_t ) );
       tileAccum += tileMaps[i].info.tilesX * tileMaps[i].info.tilesY;
       portalAccum += tileMaps[i].info.portalCount;
       npcAccum += tileMaps[i].info.npcCount;
@@ -913,7 +913,7 @@ internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMoc
          npc = &( tileMaps[i].npcs[j] );
 
          bytesWritten = 0;
-         result = WriteFile( hFile, npc, sizeof( NpcInfo_t ), &bytesWritten, NULL );
+         result = WriteFile( hFile, npc, sizeof( GameDataNpcInfo_t ), &bytesWritten, NULL );
          *filePos += bytesWritten;
 
          if ( !result )
@@ -921,7 +921,7 @@ internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMoc
             Platform_FatalError( "failed to write test game data file tile map NPCs." );
             return False;
          }
-         else if ( bytesWritten != sizeof( NpcInfo_t ) )
+         else if ( bytesWritten != sizeof( GameDataNpcInfo_t ) )
          {
             Platform_FatalError( "failed to write test game data file tile map NPCs: wrote incorrect number of bytes." );
             return False;

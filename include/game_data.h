@@ -2,6 +2,7 @@
 #define DQ_GAME_DATA_H
 
 #include "common.h"
+#include "direction.h"
 #include "platform.h"
 
 #define GAME_DATA_MAGIC "DW3D"
@@ -67,7 +68,6 @@ typedef struct GameDataActiveSpriteTextureSetHeader_t
 GameDataActiveSpriteTextureSetHeader_t;
 END_PACKED_STRUCT
 
-// MUFFINS: this should be broken down to flags
 PACKED_STRUCT
 typedef struct GameDataTile_t
 {
@@ -107,6 +107,21 @@ typedef struct GameDataTileMapInfo_t
    u32 flags;
 }
 GameDataTileMapInfo_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataNpcInfo_t
+{
+   u32 tileIndex;
+   i32 w;
+   i32 h;
+   i32 spriteOffsetX;
+   i32 spriteOffsetY;
+   Direction_t direction;
+   u32 spriteTextureIndex;
+   b32 wanders;
+}
+GameDataNpcInfo_t;
 END_PACKED_STRUCT
 
 typedef struct GameData_t GameData_t;

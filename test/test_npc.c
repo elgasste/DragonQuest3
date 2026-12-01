@@ -14,7 +14,7 @@
 #include "sprite.h"
 #include "unity.h"
 
-global u8 g_fileData[ sizeof( NpcInfo_t ) ];
+global u8 g_fileData[ sizeof( GameDataNpcInfo_t ) ];
 global File_t g_file;
 global size_t g_filePosition;
 global u32 g_fatalErrorCount;
@@ -161,7 +161,7 @@ internal GameData_t* CreateGameData( void )
 
 internal void WriteNpcInfo( void )
 {
-	NpcInfo_t info = { 23, 18, 20, -3, 4, Direction_Up, 7, True };
+	GameDataNpcInfo_t info = { 23, 18, 20, -3, 4, Direction_Up, 7, True };
 
 	memcpy( g_fileData, &info, sizeof( info ) );
 	g_file.size = sizeof( g_fileData );
@@ -227,7 +227,7 @@ void test_Npc_LoadFromGameData_RejectsTruncatedInfo( void )
 {
 	Npc_t npc;
 
-	g_file.size = sizeof( NpcInfo_t ) - 1;
+	g_file.size = sizeof( GameDataNpcInfo_t ) - 1;
 	Npc_LoadFromGameData( &npc, (MemArena_t*)1, CreateGameData(), 0, (ActiveSpriteTextureSet_t*)1 );
 
 	TEST_ASSERT_EQUAL_UINT( 1, g_fatalErrorCount );

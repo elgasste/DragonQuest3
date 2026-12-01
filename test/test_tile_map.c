@@ -342,7 +342,7 @@ void test_TileMap_CreateFromGameData_LoadsNpcsAfterPortals( void )
 {
    Tile_t tiles[1] = { { 1 } };
    TileMapPortal_t portal = { 0, 5, 10, Direction_Right };
-   NpcInfo_t npcs[2] = { { 3, 4, 5, 6, 7, Direction_Up, 8, True }, { 9, 10, 11, 12, 13, Direction_Down, 14, False } };
+   GameDataNpcInfo_t npcs[2] = { { 3, 4, 5, 6, 7, Direction_Up, 8, True }, { 9, 10, 11, 12, 13, Direction_Down, 14, False } };
    GameDataTileMapInfo_t mapInfo = { 7, 1, 1, 1, 2, 0 };
    size_t npcsOffset = sizeof( mapInfo ) + sizeof( tiles ) + sizeof( portal );
    TileMap_t* tileMap;
@@ -360,7 +360,7 @@ void test_TileMap_CreateFromGameData_LoadsNpcsAfterPortals( void )
    TEST_ASSERT_NOT_NULL( tileMap );
    TEST_ASSERT_EQUAL_UINT( 2, g_npcLoadCount );
    TEST_ASSERT_EQUAL_INT( (i32)npcsOffset, g_npcLoadOffsets[0] );
-   TEST_ASSERT_EQUAL_INT( (i32)( npcsOffset + sizeof( NpcInfo_t ) ), g_npcLoadOffsets[1] );
+   TEST_ASSERT_EQUAL_INT( (i32)( npcsOffset + sizeof( GameDataNpcInfo_t ) ), g_npcLoadOffsets[1] );
    TEST_ASSERT_EQUAL_PTR( (ActiveSpriteTextureSet_t*)2, g_npcTextureSet );
 
    TileMap_Free( tileMap, (MemArena_t*)1 );

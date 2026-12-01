@@ -206,7 +206,7 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
          npcsOffset = portalsOffset + tileMap->portalCount * sizeof( TileMapPortal_t );
          if ( tileMap->npcCount > 0 )
          {
-            if ( npcsOffset + (i32)( tileMap->npcCount * sizeof( NpcInfo_t ) ) > file->size )
+            if ( npcsOffset + (i32)( tileMap->npcCount * sizeof( GameDataNpcInfo_t ) ) > file->size )
             {
                Platform_FatalError( "game data file is too small to contain all the tile map NPCs." );
                MemArena_FreeMem( memArena, tileMap );
@@ -222,7 +222,7 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
                Npc_LoadFromGameData( npc, memArena, gameData, npcOffset, activeSpriteTextureSet );
                entity = Npc_GetEntity( npc );
                TileMap_CenterEntityInTile( tileMap, entity, Entity_GetTileIndex( entity ) );
-               npcOffset += sizeof( NpcInfo_t );
+               npcOffset += sizeof( GameDataNpcInfo_t );
             }
          }
 
