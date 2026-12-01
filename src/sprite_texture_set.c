@@ -41,13 +41,6 @@ ActiveSpriteTextureSet_t* ActiveSpriteTextureSet_CreateFromGameData( MemArena_t*
    if ( textureSet->textureCount > 0 )
    {
       textureDataSize = textureSet->textureCount * textureSet->frameSize * textureSet->frameSize * textureSet->frameCount * Direction_Count * sizeof( u32 );
-      if ( ( textureDataOffset + textureDataSize ) > file->size )
-      {
-         Platform_FatalError( "game data file is too small to contain all active sprite textures." );
-         MemArena_FreeMem( memArena, textureSet );
-         return 0;
-      }
-
       textureSet->textures = (u32*)MemArena_AllocMem( memArena, textureDataSize );
       Platform_FileSeek( file, textureDataOffset, 0 );
       Platform_ReadFileBytes( file, (u8*)( textureSet->textures ), textureDataSize );

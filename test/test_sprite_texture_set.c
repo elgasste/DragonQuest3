@@ -137,21 +137,6 @@ void test_ActiveSpriteTextureSet_Create_ZeroCountDoesNotAllocateTextures( void )
 	TEST_ASSERT_EQUAL_UINT( 2, g_freeCount );
 }
 
-void test_ActiveSpriteTextureSet_Create_RejectsTruncatedTextures( void )
-{
-	u32 texture = 42;
-	ActiveSpriteTextureSet_t* textureSet;
-
-	g_file.size = sizeof( GameDataActiveSpriteTextureSetHeader_t ) + sizeof( texture );
-	WriteTextureSet( 1, 1, 2, &texture );
-	textureSet = LoadTextureSet();
-
-	TEST_ASSERT_NULL( textureSet );
-	TEST_ASSERT_EQUAL_UINT( 1, g_fatalErrorCount );
-	TEST_ASSERT_EQUAL_UINT( 1, g_allocCount );
-	TEST_ASSERT_EQUAL_UINT( 1, g_freeCount );
-}
-
 void test_ActiveSpriteTextureSet_Free_ReleasesTextureSetAndTextures( void )
 {
 	u32 textures[8] = { 0 };
@@ -174,7 +159,6 @@ int main( void )
 
 	RUN_TEST( test_ActiveSpriteTextureSet_Create_LoadsHeaderAndTextures );
 	RUN_TEST( test_ActiveSpriteTextureSet_Create_ZeroCountDoesNotAllocateTextures );
-	RUN_TEST( test_ActiveSpriteTextureSet_Create_RejectsTruncatedTextures );
    
 	RUN_TEST( test_ActiveSpriteTextureSet_Free_ReleasesTextureSetAndTextures );
 
