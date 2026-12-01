@@ -63,7 +63,6 @@ u32 Tile_GetVelocityFromSpeed( TileSpeed_t speed )
    }
 }
 
-PACKED_STRUCT
 struct TileMapPortal_t
 {
    u32 sourceTileIndex;
@@ -71,7 +70,6 @@ struct TileMapPortal_t
    u32 destinationTileIndex;
    Direction_t destinationDir;
 };
-END_PACKED_STRUCT
 
 size_t TileMapPortal_GetStructSize( void )
 {
@@ -132,8 +130,8 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
    GameDataTileMapHeader_t tileMapFileOffset;
    File_t* file;
    GameDataTile_t* gameDataTiles;
+   GameDataTileMapPortalInfo_t* gameDataPortals;
    Tile_t* tiles;
-   u8* portals;
    char msg[STRING_SIZE_DEFAULT];
 
    fileOffsets = GameData_GetFileOffsets( gameData );
@@ -189,21 +187,29 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
          portalsOffset = tilesOffset + tileCount * sizeof( Tile_t );
          if ( tileMap->portalCount > 0 )
          {
-            if ( portalsOffset + (i32)( tileMap->portalCount * sizeof( TileMapPortal_t ) ) > file->size )
+            if ( portalsOffset + (i32)( tileMap->portalCount * sizeof( GameDataTileMapPortalInfo_t ) ) > file->size )
             {
                Platform_FatalError( "game data file is too small to contain all the tile map portals." );
                MemArena_FreeMem( memArena, tileMap );
                return 0;
             }
 
-            portals = (u8*)MemArena_AllocMem( memArena, tileMap->portalCount * sizeof( TileMapPortal_t ) );
+            gameDataPortals = (GameDataTileMapPortalInfo_t*)MemArena_AllocMem( memArena, tileMap->portalCount * sizeof( GameDataTileMapPortalInfo_t ) );
             Platform_FileSeek( file, portalsOffset, 0 );
-            Platform_ReadFileBytes( file, portals, tileMap->portalCount * sizeof( TileMapPortal_t ) );
-            tileMap->portals = (TileMapPortal_t*)portals;
+            Platform_ReadFileBytes( file, (u8*)gameDataPortals, tileMap->portalCount * sizeof( GameDataTileMapPortalInfo_t ) );
+            tileMap->portals = (TileMapPortal_t*)MemArena_AllocMem( memArena, tileMap->portalCount * sizeof( TileMapPortal_t ) );
+            for ( i = 0; i < tileMap->portalCount; i++ )
+            {
+               tileMap->portals[i].sourceTileIndex = gameDataPortals[i].sourceTileIndex;
+               tileMap->portals[i].destinationTileMapId = gameDataPortals[i].destinationTileMapId;
+               tileMap->portals[i].destinationTileIndex = gameDataPortals[i].destinationTileIndex;
+               tileMap->portals[i].destinationDir = gameDataPortals[i].destinationDir;
+            }
+            MemArena_FreeMem( memArena, gameDataPortals );
          }
 
          // NPCs
-         npcsOffset = portalsOffset + tileMap->portalCount * sizeof( TileMapPortal_t );
+         npcsOffset = portalsOffset + tileMap->portalCount * sizeof( GameDataTileMapPortalInfo_t );
          if ( tileMap->npcCount > 0 )
          {
             if ( npcsOffset + (i32)( tileMap->npcCount * sizeof( GameDataNpcInfo_t ) ) > file->size )
