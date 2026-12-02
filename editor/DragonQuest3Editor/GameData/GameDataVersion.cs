@@ -1,9 +1,12 @@
-﻿namespace DragonQuest3Editor.GameData
+﻿using System.Runtime.InteropServices;
+
+namespace DragonQuest3Editor.GameData
 {
-   public struct GameDataVersion( byte major, byte minor, byte maint )
+   [StructLayout(LayoutKind.Sequential, Pack = 1)]
+   public struct GameDataVersion
    {
-      public byte Major { get; set; } = major;
-      public byte Minor { get; set; } = minor;
-      public byte Maint { get; set; } = maint;
+      public byte Major;
+      public byte Minor;
+      public byte Maint;
    }
 }

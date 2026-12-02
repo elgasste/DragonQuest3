@@ -1,19 +1,14 @@
 ﻿using System.IO;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace DragonQuest3Editor.GameData
 {
    public class GameDataRoot
    {
-      public GameDataVersion Version { get; private set; } = new(Constants.GameDataLatestVersionMajor, Constants.GameDataLatestVersionMinor, Constants.GameDataLatestVersionMaint);
-
       public GameDataRoot()
       {
       }
-
-      // MUFFINS:
-      //
-      // I changed my mind, we should definitely be reading all this data directly from the save file,
-      // and NOT use JSON. However, this could probably still be written better.
 
       public void LoadFromFile( string filePath )
       {
@@ -26,7 +21,7 @@ namespace DragonQuest3Editor.GameData
 
          try
          {
-            fileBytes = File.ReadAllBytes( filePath);
+            fileBytes = File.ReadAllBytes( filePath );
          }
          catch (Exception ex)
          {
@@ -38,47 +33,40 @@ namespace DragonQuest3Editor.GameData
 
       private void ReadFileHeader( byte[] fileBytes )
       {
-         if ( fileBytes.Length < 19 )
+         if ( fileBytes.Length < Unsafe.SizeOf<GameDataHeader>())
          {
-            throw new InvalidDataException( "Game data file is too short to contain a valid header");
+            throw new InvalidDataException( "Game data file is too short to contain a valid header" );
          }
 
-         // first 4 bytes are the magic number
-         if ( fileBytes[0] != Constants.GameDataMagicNumber[0] ||
-              fileBytes[1] != Constants.GameDataMagicNumber[1] ||
-              fileBytes[2] != Constants.GameDataMagicNumber[2] ||
-              fileBytes[3] != Constants.GameDataMagicNumber[3] )
-         {
-            throw new InvalidDataException("Game data file header contains invalid magic number");
-         }
+         GameDataHeader header = MemoryMarshal.Read<GameDataHeader>( fileBytes );
 
-         // next 3 bytes are the version
-         byte major = fileBytes[4];
-         byte minor = fileBytes[5];
-         byte maint = fileBytes[6];
+         if ( header.MagicNumber0 != Constants.GameDataMagicNumber[0] ||
+              header.MagicNumber1 != Constants.GameDataMagicNumber[1] ||
+              header.MagicNumber2 != Constants.GameDataMagicNumber[2] ||
+              header.MagicNumber3 != Constants.GameDataMagicNumber[3] )
+         {
+            throw new InvalidDataException( "Game data file header contains invalid magic number" );
+         }
 
          // TODO: later on we might want to implement version migration, but for now we'll just look for an exact match
-         if ( fileBytes[4] != Constants.GameDataLatestVersionMajor ||
-              fileBytes[5] != Constants.GameDataLatestVersionMinor ||
-              fileBytes[6] != Constants.GameDataLatestVersionMaint )
+         if ( header.Version.Major != Constants.GameDataLatestVersionMajor ||
+              header.Version.Minor != Constants.GameDataLatestVersionMinor ||
+              header.Version.Maint != Constants.GameDataLatestVersionMaint )
          {
-            throw new InvalidDataException($"Game data file version {major}.{minor}.{maint} is not supported. Expected version {Constants.GameDataLatestVersionMajor}.{Constants.GameDataLatestVersionMinor}.{Constants.GameDataLatestVersionMaint}.");
+            throw new InvalidDataException( $"Game data file version {header.Version.Major}.{header.Version.Minor}.{header.Version.Maint} is not supported. Expected version {Constants.GameDataLatestVersionMajor}.{Constants.GameDataLatestVersionMinor}.{Constants.GameDataLatestVersionMaint}." );
          }
 
-         // last 12 bytes are the chunk offsets (4 bytes each, but we only care about reading map data)
-         var mapDataFileOffset = BitConverter.ToInt32( fileBytes, 15 );
-
-         if ( mapDataFileOffset < 0 || mapDataFileOffset >= fileBytes.Length )
+         if ( header.FileOffsets.TileTextureSet < 0 || header.FileOffsets.TileTextureSet >= fileBytes.Length ||
+              header.FileOffsets.ActiveSpriteTextureSet < 0 || header.FileOffsets.ActiveSpriteTextureSet >= fileBytes.Length ||
+              header.FileOffsets.TileMaps < 0 || header.FileOffsets.TileMaps >= fileBytes.Length )
          {
             throw new InvalidDataException( "Game data file header contains chunk offsets that are out of bounds" );
          }
-
-         ReadMapDataChunk( fileBytes, mapDataFileOffset );
       }
 
-      private void ReadMapDataChunk( byte[] fileBytes, int offset )
-      {
-         // TODO
-      }
+      //private void ReadMapDataChunk( byte[] fileBytes, int offset )
+      //{
+      //   // TODO
+      //}
    }
 }
