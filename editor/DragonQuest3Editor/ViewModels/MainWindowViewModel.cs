@@ -1,11 +1,11 @@
-﻿using DragonQuest3Editor.GameData;
+﻿using DragonQuest3Editor.GameDataFileOps;
 using System.Windows;
 
 namespace DragonQuest3Editor.ViewModels
 {
    public class MainWindowViewModel : ViewModelBase
    {
-      private GameData.GameData _gameData;
+      private GameData _gameData;
 
       public MainWindowViewModel()
       {
