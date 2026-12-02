@@ -11,7 +11,7 @@ namespace DragonQuest3Editor.ViewModels
       {
          try
          {
-            _gameData = GameDataLoader.LoadFromFile( Constants.GameDataFilePath );
+            _gameData = GameDataReader.LoadFromFile( Constants.GameDataFilePath );
          }
          catch ( Exception e )
          {
@@ -24,7 +24,7 @@ namespace DragonQuest3Editor.ViewModels
             }
             else
             {
-               _gameData = GameDataLoader.GetDefaultGameData();
+               _gameData = GameDataReader.GetDefaultGameData();
             }
          }
       }

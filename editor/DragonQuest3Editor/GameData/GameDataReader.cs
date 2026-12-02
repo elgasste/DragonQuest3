@@ -4,11 +4,11 @@ using System.Runtime.InteropServices;
 
 namespace DragonQuest3Editor.GameData
 {
-   public class GameDataLoader
+   public class GameDataReader
    {
       private static byte[]? _fileBytes;
 
-      public GameDataLoader()
+      public GameDataReader()
       {
       }
 
