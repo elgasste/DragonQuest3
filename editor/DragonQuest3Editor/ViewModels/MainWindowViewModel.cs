@@ -5,15 +5,15 @@ namespace DragonQuest3Editor.ViewModels
 {
    public class MainWindowViewModel : ViewModelBase
    {
-      private readonly GameDataRoot _gameData;
+      private GameDataRoot _gameData;
 
       public MainWindowViewModel()
       {
-         _gameData = new();
+         GameDataLoader loader = new();
 
          try
          {
-            _gameData.LoadFromFile( Constants.GameDataFilePath );
+            _gameData = loader.LoadFromFile( Constants.GameDataFilePath );
          }
          catch ( Exception e )
          {
@@ -23,6 +23,10 @@ namespace DragonQuest3Editor.ViewModels
             if( result == MessageBoxResult.No )
             {
                Application.Current.Shutdown();
+            }
+            else
+            {
+               _gameData = GameDataLoader.GetDefaultGameData();
             }
          }
       }
