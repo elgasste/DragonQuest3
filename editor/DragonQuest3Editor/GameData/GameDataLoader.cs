@@ -110,23 +110,24 @@ namespace DragonQuest3Editor.GameData
             throw new InvalidDataException( "Game data file is too short to contain a valid tile texture set header" );
          }
 
-         root.TileTextureSetHeader = MemoryMarshal.Read<GameDataTileTextureSetHeader>( _fileBytes.AsSpan( offset ) );
-         if ( root.TileTextureSetHeader.TileSize != Constants.TileSize )
+         root.TileTextureSet.Header = MemoryMarshal.Read<GameDataTileTextureSetHeader>( _fileBytes.AsSpan( offset ) );
+         if ( root.TileTextureSet.Header.TileSize != Constants.TileSize )
          {
-            throw new InvalidDataException( $"Game data file contains a tile texture set with an invalid tile size, expected {Constants.TileSize}, but found {root.TileTextureSetHeader.TileSize}" );
+            throw new InvalidDataException( $"Game data file contains a tile texture set with an invalid tile size, expected {Constants.TileSize}, but found {root.TileTextureSet.Header.TileSize}" );
          }
-         if ( root.TileTextureSetHeader.TextureCount <= 0 )
+         if ( root.TileTextureSet.Header.TextureCount <= 0 )
          {
             throw new InvalidDataException( "Game data file contains a tile texture set with an invalid texture count" );
          }
 
-         var pixelCount = root.TileTextureSetHeader.TextureCount * root.TileTextureSetHeader.TileSize * root.TileTextureSetHeader.TileSize;
+         var pixelCount = root.TileTextureSet.Header.TextureCount * root.TileTextureSet.Header.TileSize * root.TileTextureSet.Header.TileSize;
          if ( pixelCount * 4 > _fileBytes.Length - ( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() ) )
          {
             throw new InvalidDataException( "Game data file is too short to contain the expected number of tile textures" );
          }
 
-         // TODO: load in the pixel data
+         root.TileTextureSet.Pixels = new uint[pixelCount];
+         _fileBytes.AsSpan( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( root.TileTextureSet.Pixels.AsSpan() ) );
       }
    }
 }
