@@ -1,5 +1,5 @@
-#if !defined( MA_COMMON_H )
-#define MA_COMMON_H
+#if !defined( DQ_COMMON_H )
+#define DQ_COMMON_H
 
 #include <stdint.h>
 
@@ -32,4 +32,4 @@ typedef int64_t i64;
 typedef float r32;
 typedef double r64;
 
-#endif // MA_COMMON_H
+#endif // DQ_COMMON_H

@@ -1,7 +1,8 @@
-#if !defined( GAME_DATA_H )
-#define GAME_DATA_H
+#if !defined( DQ_GAME_DATA_H )
+#define DQ_GAME_DATA_H
 
 #include "common.h"
+#include "direction.h"
 #include "platform.h"
 
 #define GAME_DATA_MAGIC "DW3D"
@@ -30,12 +31,108 @@ GameDataFileOffsets_t;
 END_PACKED_STRUCT
 
 PACKED_STRUCT
+typedef struct GameDataHeader_t
+{
+   char magic[4];
+   GameDataVersion_t version;
+   GameDataFileOffsets_t fileOffsets;
+}
+GameDataHeader_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
 typedef struct GameDataObjectOffset_t
 {
    u32 id;
    i32 offset;
 }
 GameDataObjectOffset_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataTileTextureSetHeader_t
+{
+   u32 textureCount;
+   u32 tileSize;
+}
+GameDataTileTextureSetHeader_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataActiveSpriteTextureSetHeader_t
+{
+   u32 textureCount;
+   u32 frameSize;
+   u32 frameCount;
+}
+GameDataActiveSpriteTextureSetHeader_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataTile_t
+{
+   u32 textureIndex;
+   b32 isPassable;
+   u32 speed;
+}
+GameDataTile_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataTileMapHeader_t
+{
+   u32 id;
+   i32 offset;
+}
+GameDataTileMapHeader_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataTileMapHeaderSet_t
+{
+   u32 tileMapCount;
+   GameDataTileMapHeader_t* tileMapHeaders;
+}
+GameDataTileMapHeaderSet_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataTileMapInfo_t
+{
+   u32 id;
+   u32 tilesX;
+   u32 tilesY;
+   u32 portalCount;
+   u32 npcCount;
+   u32 flags;
+}
+GameDataTileMapInfo_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataTileMapPortalInfo_t
+{
+   u32 sourceTileIndex;
+   u32 destinationTileMapId;
+   u32 destinationTileIndex;
+   Direction_t destinationDir;
+}
+GameDataTileMapPortalInfo_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
+typedef struct GameDataNpcInfo_t
+{
+   u32 tileIndex;
+   i32 w;
+   i32 h;
+   i32 spriteOffsetX;
+   i32 spriteOffsetY;
+   Direction_t direction;
+   u32 spriteTextureIndex;
+   b32 wanders;
+}
+GameDataNpcInfo_t;
 END_PACKED_STRUCT
 
 typedef struct GameData_t GameData_t;
@@ -46,9 +143,9 @@ void GameData_Free( GameData_t* gameData, MemArena_t* memArena );
 File_t* GameData_GetFile( GameData_t* gameData );
 GameDataVersion_t GameData_GetVersion( GameData_t* gameData );
 GameDataFileOffsets_t GameData_GetFileOffsets( GameData_t* gameData );
-GameDataObjectOffset_t GameData_GetTileMapOffset( GameData_t* gameData, u32 tileMapId );
+GameDataTileMapHeader_t GameData_GetTileMapOffset( GameData_t* gameData, u32 tileMapId );
 u32 GameData_GetTileMapCount( GameData_t* gameData );
 
-void GameData_SetTileMapOffsets( GameData_t* gameData, GameDataObjectOffset_t* offsets, u32 count );
+void GameData_SetTileMapOffsets( GameData_t* gameData, GameDataTileMapHeader_t* headers, u32 count );
 
-#endif // GAME_DATA_H
+#endif // DQ_GAME_DATA_H

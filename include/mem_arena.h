@@ -1,5 +1,5 @@
-#if !defined( MEM_ARENA_H )
-#define MEM_ARENA_H
+#if !defined( DQ_MEM_ARENA_H )
+#define DQ_MEM_ARENA_H
 
 #include "common.h"
 
@@ -30,4 +30,4 @@ void MemArena_FreeMem( MemArena_t* arena, void* mem );
 MemArenaStats_t MemArena_GetStats( MemArena_t* arena );
 b32 MemArena_IsEmpty( MemArena_t* arena );
 
-#endif // MEM_ARENA_H
+#endif // DQ_MEM_ARENA_H

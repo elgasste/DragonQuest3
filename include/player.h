@@ -1,5 +1,5 @@
-#if !defined( PLAYER_H )
-#define PLAYER_H
+#if !defined( DQ_PLAYER_H )
+#define DQ_PLAYER_H
 
 #include "direction.h"
 #include "vector.h"
@@ -39,4 +39,4 @@ void Player_OffsetMovementHistory( Player_t* player, i32 offsetX, i32 offsetY );
 void Player_ResetChaining( Player_t* player );
 void Player_AddMovement( Player_t* player, PlayerMovement_t movement );
 
-#endif // PLAYER_H
+#endif // DQ_PLAYER_H

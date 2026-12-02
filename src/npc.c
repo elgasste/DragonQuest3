@@ -29,20 +29,20 @@ size_t Npc_GetStructSize( void )
 
 void Npc_LoadFromGameData( Npc_t* npc, MemArena_t *memArena, GameData_t *gameData, i32 gameDataOffset, ActiveSpriteTextureSet_t* textureSet )
 {
-   NpcInfo_t info;
+   GameDataNpcInfo_t info;
    File_t* file;
    ActiveSprite_t* sprite;
 
    file = GameData_GetFile( gameData );
    Platform_FileSeek( file, gameDataOffset, 0 );
 
-   if ( gameDataOffset + (i32)sizeof( NpcInfo_t ) > file->size )
+   if ( gameDataOffset + (i32)sizeof( GameDataNpcInfo_t ) > file->size )
    {
       Platform_FatalError( "game data file is too small to contain NPC info." );
       return;
    }
 
-   Platform_ReadFileBytes( file, (u8*)&info, sizeof( NpcInfo_t ) );
+   Platform_ReadFileBytes( file, (u8*)&info, sizeof( GameDataNpcInfo_t ) );
 
    npc->wanders = info.wanders;
 

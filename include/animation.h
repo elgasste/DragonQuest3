@@ -1,5 +1,5 @@
-#if !defined( ANIMATION_H )
-#define ANIMATION_H
+#if !defined( DQ_ANIMATION_H )
+#define DQ_ANIMATION_H
 
 #include "common.h"
 
@@ -39,4 +39,4 @@ void AnimationChain_Push( AnimationChain_t* chain, AnimationType_t type, r32 dur
 void AnimationChain_Start( AnimationChain_t* chain, void (*finishedCallback)( void* callbackData1, void* callbackData2 ), void* callbackData1, void* callbackData2 );
 void AnimationChain_Tic( AnimationChain_t* chain, r32 deltaTime );
 
-#endif // ANIMATION_H
+#endif // DQ_ANIMATION_H

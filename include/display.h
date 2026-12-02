@@ -1,5 +1,5 @@
-#if !defined( DISPLAY_H )
-#define DISPLAY_H
+#if !defined( DQ_DISPLAY_H )
+#define DQ_DISPLAY_H
 
 #include "common.h"
 #include "vector.h"
@@ -30,4 +30,4 @@ void Display_DrawBuffer( Display_t* display, u32* buffer, u32 bufferW, u32 buffe
 void Display_DrawTileMapViewport( Display_t* display, TileMap_t* tileMap, TileTextureSet_t* tileTextureSet, i32 displayX, i32 displayY );
 void Display_ApplyFade( Display_t* display, r32 alpha );
 
-#endif // DISPLAY_H
+#endif // DQ_DISPLAY_H

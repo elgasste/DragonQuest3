@@ -1,5 +1,5 @@
-#if !defined( VECTOR_H )
-#define VECTOR_H
+#if !defined( DQ_VECTOR_H )
+#define DQ_VECTOR_H
 
 #include "common.h"
 
@@ -19,4 +19,4 @@ typedef struct Vector4i32_t
 }
 Vector4i32_t;
 
-#endif // VECTOR_H
+#endif // DQ_VECTOR_H

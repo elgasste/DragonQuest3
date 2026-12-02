@@ -1,5 +1,5 @@
-#if !defined( FILE_H )
-#define FILE_H
+#if !defined( DQ_FILE_H )
+#define DQ_FILE_H
 
 #include "common.h"
 
@@ -10,4 +10,4 @@ typedef struct File_t
 }
 File_t;
 
-#endif // FILE_H
+#endif // DQ_FILE_H

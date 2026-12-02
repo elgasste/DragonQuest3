@@ -5,7 +5,9 @@
 
 typedef struct ActiveSpriteTextureSet_t
 {
-   ActiveSpriteTextureSetInfo_t info;
+   u32 textureCount;
+   u32 frameSize;
+   u32 frameCount;
    u32* textures;
 }
 ActiveSpriteTextureSet_t;

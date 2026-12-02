@@ -9,8 +9,7 @@ typedef struct GameData_t
    GameDataVersion_t version;
    GameDataFileOffsets_t fileOffsets;
 
-   GameDataObjectOffset_t* tileMapOffsets;
-   u32 tileMapCount;
+   GameDataTileMapHeaderSet_t tileMapHeaders;
 }
 GameData_t;
 

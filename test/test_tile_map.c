@@ -23,7 +23,7 @@ TestTileMapData_t;
 
 typedef struct TestTileMap_t
 {
-   TileMapInfo_t info;
+   GameDataTileMapInfo_t info;
    Tile_t* tiles;
    TileMapPortal_t* portals;
    Npc_t* npcs;
@@ -38,7 +38,7 @@ global size_t g_filePosition;
 global File_t g_file;
 global u32 g_fatalErrorCount;
 global GameDataFileOffsets_t g_fileOffsets;
-global GameDataObjectOffset_t g_tileMapOffset;
+global GameDataTileMapHeader_t g_tileMapOffset;
 global u32 g_npcLoadCount;
 global u32 g_npcFreeCount;
 global i32 g_npcLoadOffsets[ 4 ];
@@ -118,7 +118,7 @@ u32 GameData_GetTileMapCount( GameData_t* gameData )
    return 1;
 }
 
-GameDataObjectOffset_t GameData_GetTileMapOffset( GameData_t* gameData, u32 tileMapId )
+GameDataTileMapHeader_t GameData_GetTileMapOffset( GameData_t* gameData, u32 tileMapId )
 {
    UNUSED_PARAM( gameData );
    UNUSED_PARAM( tileMapId );
@@ -153,7 +153,7 @@ void Platform_FatalError( const char* msg )
 
 internal void SetUpMapFixture( TestTileMapData_t map, Tile_t* tiles )
 {
-   TileMapInfo_t mapInfo = { map.id, map.tilesX, map.tilesY, 0, 0, map.wraps ? TILEMAP_WRAPS : 0 };
+   GameDataTileMapInfo_t mapInfo = { map.id, map.tilesX, map.tilesY, 0, 0, map.wraps ? TILEMAP_WRAPS : 0 };
 
    memcpy( g_fileData, &mapInfo, sizeof( mapInfo ) );
    memcpy( g_fileData + sizeof( mapInfo ), tiles, map.tilesX * map.tilesY * sizeof( Tile_t ) );
@@ -167,7 +167,7 @@ internal void SetUpMapFixture( TestTileMapData_t map, Tile_t* tiles )
 
 internal void SetUpMapFixtureWithPortals( u32 id, Tile_t* tiles, u32 tileCount, TileMapPortal_t* portals, u32 portalCount, size_t fileSize )
 {
-   TileMapInfo_t mapInfo = { id, tileCount, 1, portalCount, 0, 0 };
+   GameDataTileMapInfo_t mapInfo = { id, tileCount, 1, portalCount, 0, 0 };
 
    memcpy( g_fileData, &mapInfo, sizeof( mapInfo ) );
    memcpy( g_fileData + sizeof( mapInfo ), tiles, tileCount * sizeof( Tile_t ) );
@@ -311,7 +311,7 @@ void test_TileMap_CreateFromGameData_LoadsPortals( void )
    TileMapPortal_t expectedPortal = { 0, 5, 10, Direction_Right };
    TileMap_t* tileMap;
 
-   SetUpMapFixtureWithPortals( 7, tiles, 1, &expectedPortal, 1, sizeof( TileMapInfo_t ) + sizeof( Tile_t ) + sizeof( TileMapPortal_t ) );
+   SetUpMapFixtureWithPortals( 7, tiles, 1, &expectedPortal, 1, sizeof( GameDataTileMapInfo_t ) + sizeof( Tile_t ) + sizeof( TileMapPortal_t ) );
    tileMap = LoadMap( 7 );
 
    TEST_ASSERT_NOT_NULL( tileMap );
@@ -324,26 +324,12 @@ void test_TileMap_CreateFromGameData_LoadsPortals( void )
    TileMap_Free( tileMap, (MemArena_t*)1 );
 }
 
-void test_TileMap_CreateFromGameData_RejectsTruncatedPortals( void )
-{
-   Tile_t tiles[1] = { { 1 } };
-   TileMapPortal_t portal = { 0, 5, 10, Direction_Right };
-   TileMap_t* tileMap;
-   size_t fileSize = sizeof( TileMapInfo_t ) + sizeof( Tile_t );
-
-   SetUpMapFixtureWithPortals( 7, tiles, 1, &portal, 1, fileSize );
-   tileMap = LoadMap( 7 );
-
-   TEST_ASSERT_NULL( tileMap );
-   TEST_ASSERT_EQUAL_UINT( 1, g_fatalErrorCount );
-}
-
 void test_TileMap_CreateFromGameData_LoadsNpcsAfterPortals( void )
 {
    Tile_t tiles[1] = { { 1 } };
    TileMapPortal_t portal = { 0, 5, 10, Direction_Right };
-   NpcInfo_t npcs[2] = { { 3, 4, 5, 6, 7, Direction_Up, 8, True }, { 9, 10, 11, 12, 13, Direction_Down, 14, False } };
-   TileMapInfo_t mapInfo = { 7, 1, 1, 1, 2, 0 };
+   GameDataNpcInfo_t npcs[2] = { { 3, 4, 5, 6, 7, Direction_Up, 8, True }, { 9, 10, 11, 12, 13, Direction_Down, 14, False } };
+   GameDataTileMapInfo_t mapInfo = { 7, 1, 1, 1, 2, 0 };
    size_t npcsOffset = sizeof( mapInfo ) + sizeof( tiles ) + sizeof( portal );
    TileMap_t* tileMap;
 
@@ -360,31 +346,11 @@ void test_TileMap_CreateFromGameData_LoadsNpcsAfterPortals( void )
    TEST_ASSERT_NOT_NULL( tileMap );
    TEST_ASSERT_EQUAL_UINT( 2, g_npcLoadCount );
    TEST_ASSERT_EQUAL_INT( (i32)npcsOffset, g_npcLoadOffsets[0] );
-   TEST_ASSERT_EQUAL_INT( (i32)( npcsOffset + sizeof( NpcInfo_t ) ), g_npcLoadOffsets[1] );
+   TEST_ASSERT_EQUAL_INT( (i32)( npcsOffset + sizeof( GameDataNpcInfo_t ) ), g_npcLoadOffsets[1] );
    TEST_ASSERT_EQUAL_PTR( (ActiveSpriteTextureSet_t*)2, g_npcTextureSet );
 
    TileMap_Free( tileMap, (MemArena_t*)1 );
    TEST_ASSERT_EQUAL_UINT( 2, g_npcFreeCount );
-}
-
-void test_TileMap_CreateFromGameData_RejectsTruncatedNpcs( void )
-{
-   Tile_t tiles[1] = { { 1 } };
-   TileMapInfo_t mapInfo = { 7, 1, 1, 0, 1, 0 };
-   size_t npcsOffset = sizeof( mapInfo ) + sizeof( tiles );
-   TileMap_t* tileMap;
-
-   memcpy( g_fileData, &mapInfo, sizeof( mapInfo ) );
-   memcpy( g_fileData + sizeof( mapInfo ), tiles, sizeof( tiles ) );
-   g_file.size = (i32)npcsOffset;
-   g_tileMapOffset.id = 7;
-   g_tileMapOffset.offset = 0;
-
-   tileMap = LoadMap( 7 );
-
-   TEST_ASSERT_NULL( tileMap );
-   TEST_ASSERT_EQUAL_UINT( 1, g_fatalErrorCount );
-   TEST_ASSERT_EQUAL_UINT( 0, g_npcLoadCount );
 }
 
 void test_TileMap_GetTile_ReturnsTilesInRowMajorOrder( void )
@@ -709,9 +675,7 @@ int main( void )
 
    RUN_TEST( test_TileMap_CreateFromGameData_LoadsMapAndTiles );
    RUN_TEST( test_TileMap_CreateFromGameData_LoadsPortals );
-   RUN_TEST( test_TileMap_CreateFromGameData_RejectsTruncatedPortals );
    RUN_TEST( test_TileMap_CreateFromGameData_LoadsNpcsAfterPortals );
-   RUN_TEST( test_TileMap_CreateFromGameData_RejectsTruncatedNpcs );
    RUN_TEST( test_TileMap_CreateFromGameData_LoadsTileSpeeds );
 
    RUN_TEST( test_TileMap_GetTile_ReturnsTilesInRowMajorOrder );

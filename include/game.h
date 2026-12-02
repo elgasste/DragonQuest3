@@ -1,5 +1,5 @@
-#if !defined( GAME_H )
-#define GAME_H
+#if !defined( DQ_GAME_H )
+#define DQ_GAME_H
 
 #include "common.h"
 #include "vector.h"
@@ -64,4 +64,4 @@ void Game_TicPhysics( Game_t* game );
 // game_render.c
 void Game_Render( Game_t* game );
 
-#endif // GAME_H
+#endif // DQ_GAME_H

@@ -1,5 +1,5 @@
-#if !defined( DIRECTION_H )
-#define DIRECTION_H
+#if !defined( DQ_DIRECTION_H )
+#define DQ_DIRECTION_H
 
 #include "common.h"
 
@@ -14,4 +14,4 @@ typedef enum Direction_t
 }
 Direction_t;
 
-#endif // DIRECTION_H
+#endif // DQ_DIRECTION_H

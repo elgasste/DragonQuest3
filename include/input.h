@@ -1,5 +1,5 @@
-#if !defined ( INPUT_H )
-#define INPUT_H
+#if !defined( DQ_INPUT_H )
+#define DQ_INPUT_H
 
 #include "common.h"
 
@@ -42,4 +42,4 @@ void Input_ReleaseButton( Input_t* input, InputButton_t button );
 b32 Input_IsButtonDown( Input_t* input, InputButton_t button );
 b32 Input_AnyButtonPressed( Input_t* input );
 
-#endif // INPUT_H
+#endif // DQ_INPUT_H

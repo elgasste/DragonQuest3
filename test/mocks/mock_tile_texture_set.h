@@ -5,7 +5,8 @@
 
 typedef struct TileTextureSet_t
 {
-   TileTextureSetInfo_t info;
+   u32 textureCount;
+   u32 tileSize;
    u32* textures;
 }
 TileTextureSet_t;

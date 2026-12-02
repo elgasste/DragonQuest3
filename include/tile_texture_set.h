@@ -1,20 +1,11 @@
-#if !defined ( TILE_TEXTURE_SET_H )
-#define TILE_TEXTURE_SET_H
+#if !defined( DQ_TILE_TEXTURE_SET_H )
+#define DQ_TILE_TEXTURE_SET_H
 
 #include "common.h"
 #include "platform.h"
 
 typedef struct GameData_t GameData_t;
 typedef struct MemArena_t MemArena_t;
-
-PACKED_STRUCT
-typedef struct TileTextureSetInfo_t
-{
-   u32 count;
-   u32 tileSize;
-}
-TileTextureSetInfo_t;
-END_PACKED_STRUCT
 
 typedef struct TileTextureSet_t TileTextureSet_t;
 size_t TileTextureSet_GetStructSize( void );
@@ -25,4 +16,4 @@ u32 TileTextureSet_GetCount( TileTextureSet_t* tileTextureSet );
 u32 TileTextureSet_GetTileSize( TileTextureSet_t* tileTextureSet );
 u32* TileTextureSet_GetTexture( TileTextureSet_t* tileTextureSet, u32 index );
 
-#endif // TILE_TEXTURE_SET_H
+#endif // DQ_TILE_TEXTURE_SET_H

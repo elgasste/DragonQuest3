@@ -1,5 +1,5 @@
-#if !defined( WIN_COMMON_H )
-#define WIN_COMMON_H
+#if !defined( DQ_WIN_COMMON_H )
+#define DQ_WIN_COMMON_H
 
 #define VC_EXTRALEAN
 #include <Windows.h>
@@ -58,4 +58,4 @@ void ToggleDiagnosticsWindow( void );
 // win_test_game_data.c
 void WriteTestGameDataFile( const char *filePath );
 
-#endif // WIN_COMMON_H
+#endif // DQ_WIN_COMMON_H

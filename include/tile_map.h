@@ -1,5 +1,5 @@
-#if !defined( TILE_MAP_H )
-#define TILE_MAP_H
+#if !defined( DQ_TILE_MAP_H )
+#define DQ_TILE_MAP_H
 
 #include "common.h"
 #include "platform.h"
@@ -55,19 +55,6 @@ u32 TileMapPortal_GetDestinationTileMapId( TileMapPortal_t* portal );
 u32 TileMapPortal_GetDestinationTileIndex( TileMapPortal_t* portal );
 Direction_t TileMapPortal_GetDestinationDir( TileMapPortal_t* portal );
 
-PACKED_STRUCT
-typedef struct TileMapInfo_t
-{
-   u32 id;
-   u32 tilesX;
-   u32 tilesY;
-   u32 portalCount;
-   u32 npcCount;
-   u32 flags;
-}
-TileMapInfo_t;
-END_PACKED_STRUCT
-
 typedef struct TileMap_t TileMap_t;
 size_t TileMap_GetStructSize( void );
 TileMap_t *TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t *gameData, ActiveSpriteTextureSet_t* activeSpriteTextureSet, u32 tileMapId, u32 tileSizePixels );
@@ -94,4 +81,4 @@ u32 TileMap_GetTileIndexForEntity( TileMap_t* tileMap, Entity_t* entity );
 void TileMap_WrapEntityPosition( TileMap_t* tileMap, Entity_t* entity );
 void TileMap_CenterEntityInTile( TileMap_t* tileMap, Entity_t* entity, u32 tileIndex );
 
-#endif // TILE_MAP_H
+#endif // DQ_TILE_MAP_H

@@ -1,5 +1,5 @@
-#if !defined( SPRITE_H )
-#define SPRITE_H
+#if !defined( DQ_SPRITE_H )
+#define DQ_SPRITE_H
 
 #include "common.h"
 #include "direction.h"
@@ -27,4 +27,4 @@ void ActiveSprite_SetFrameDurationSec( ActiveSprite_t* activeSprite, r32 frameDu
 
 void ActiveSprite_Tic( ActiveSprite_t* activeSprite, r32 deltaSec );
 
-#endif // SPRITE_H
+#endif // DQ_SPRITE_H

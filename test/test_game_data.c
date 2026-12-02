@@ -65,22 +65,22 @@ void Platform_FatalError( const char* msg )
    g_fatalErrorCount++;
 }
 
-internal void WriteValidGameData( b32 invalidTileMapOffset )
+internal void WriteValidGameData( void )
 {
    GameDataVersion_t version = { GAME_VERSION_MAJOR, GAME_VERSION_MINOR, GAME_VERSION_MAINT };
    GameDataFileOffsets_t offsets = { 32, 64, 96 };
-   GameDataObjectOffset_t mapOffsets[2] = { { 7, 16 }, { 9, 32 } };
+   GameDataTileMapHeader_t mapOffsets[2] = { { 7, 16 }, { 9, 32 } };
    u32 tileMapCount = 2;
 
    memset( g_fileData, 0, sizeof( g_fileData ) );
    memcpy( g_fileData, GAME_DATA_MAGIC, 4 );
    memcpy( g_fileData + 4, &version, sizeof( version ) );
    memcpy( g_fileData + 7, &offsets, sizeof( offsets ) );
+   GameDataTileTextureSetHeader_t tileTextureSetHeader = { 0, 0 };
+   GameDataActiveSpriteTextureSetHeader_t activeSpriteTextureSetHeader = { 0, 0, 0 };
+   memcpy( g_fileData + offsets.tileTextureSet, &tileTextureSetHeader, sizeof( tileTextureSetHeader ) );
+   memcpy( g_fileData + offsets.activeSpriteTextureSet, &activeSpriteTextureSetHeader, sizeof( activeSpriteTextureSetHeader ) );
    memcpy( g_fileData + offsets.tileMaps, &tileMapCount, sizeof( tileMapCount ) );
-   if ( invalidTileMapOffset )
-   {
-      mapOffsets[1].offset = 300;
-   }
    memcpy( g_fileData + offsets.tileMaps + sizeof( tileMapCount ), mapOffsets, sizeof( mapOffsets ) );
    g_file.size = 160;
 }
@@ -114,9 +114,9 @@ void test_GameData_Create_LoadsMetadataAndTileMapOffsets( void )
 {
    GameDataFileOffsets_t expectedFileOffsets = { 32, 64, 96 };
    GameData_t* gameData;
-   GameDataObjectOffset_t offset;
+   GameDataTileMapHeader_t offset;
 
-   WriteValidGameData( False );
+   WriteValidGameData();
    gameData = CreateGameData();
 
    TEST_ASSERT_NOT_NULL( gameData );
@@ -143,12 +143,12 @@ void test_GameData_Create_LoadsMetadataAndTileMapOffsets( void )
 
 void test_GameData_SetTileMapOffsets_ReplacesOffsetsAndCount( void )
 {
-   GameDataObjectOffset_t* offsets;
+   GameDataTileMapHeader_t* offsets;
    GameData_t* gameData;
 
-   WriteValidGameData( False );
+   WriteValidGameData();
    gameData = CreateGameData();
-   offsets = (GameDataObjectOffset_t*)malloc( sizeof( GameDataObjectOffset_t ) );
+   offsets = (GameDataTileMapHeader_t*)malloc( sizeof( GameDataTileMapHeader_t ) );
    offsets[0].id = 42;
    offsets[0].offset = 84;
    GameData_SetTileMapOffsets( gameData, offsets, 1 );
@@ -164,7 +164,7 @@ void test_GameData_Free_ReleasesGameDataAndFileAllocations( void )
 {
    GameData_t* gameData;
 
-   WriteValidGameData( False );
+   WriteValidGameData();
    gameData = CreateGameData();
    GameData_Free( gameData, (MemArena_t*)1 );
 
@@ -177,7 +177,7 @@ void test_GameData_Create_InvalidMetadataCleansUpAllocatedObjects( void )
 {
    GameData_t* gameData;
 
-   WriteValidGameData( False );
+   WriteValidGameData();
    g_fileData[0] = 'X';
    gameData = CreateGameData();
 
@@ -189,18 +189,91 @@ void test_GameData_Create_InvalidMetadataCleansUpAllocatedObjects( void )
    TEST_ASSERT_EQUAL_UINT( 2, g_freeCount );
 }
 
-void test_GameData_Create_InvalidTileMapOffsetFreesOffsetTable( void )
+void test_GameData_Create_InvalidFileOffsetCleansUpAllocatedObjects( void )
 {
+   GameDataFileOffsets_t offsets = { 256, 64, 96 };
    GameData_t* gameData;
 
-   WriteValidGameData( True );
+   WriteValidGameData();
+   memcpy( g_fileData + 7, &offsets, sizeof( offsets ) );
    gameData = CreateGameData();
 
    TEST_ASSERT_NULL( gameData );
    TEST_ASSERT_EQUAL_UINT( 2, g_fatalErrorCount );
+   TEST_ASSERT_EQUAL_UINT( 2, g_allocCount );
+   TEST_ASSERT_EQUAL_UINT( 2, g_freeCount );
+   TEST_ASSERT_EQUAL_UINT( 1, g_closeCount );
+}
+
+void test_GameData_Create_TruncatedTileTexturesIsRejected( void )
+{
+   GameDataFileOffsets_t offsets = { 32, 32, 32 };
+   GameDataTileTextureSetHeader_t tileTextureSetHeader = { 1, 1 };
+   GameData_t* gameData;
+
+   WriteValidGameData();
+   memcpy( g_fileData + 7, &offsets, sizeof( offsets ) );
+   memcpy( g_fileData + 32, &tileTextureSetHeader, sizeof( tileTextureSetHeader ) );
+   g_file.size = 43;
+   gameData = CreateGameData();
+
+   TEST_ASSERT_NULL( gameData );
+   TEST_ASSERT_EQUAL_UINT( 2, g_fatalErrorCount );
+   TEST_ASSERT_EQUAL_UINT( 2, g_allocCount );
+   TEST_ASSERT_EQUAL_UINT( 2, g_freeCount );
+}
+
+void test_GameData_Create_TruncatedActiveSpriteTexturesIsRejected( void )
+{
+   GameDataFileOffsets_t offsets = { 32, 64, 64 };
+   GameDataActiveSpriteTextureSetHeader_t activeSpriteTextureSetHeader = { 1, 1, 1 };
+   GameData_t* gameData;
+
+   WriteValidGameData();
+   memcpy( g_fileData + 7, &offsets, sizeof( offsets ) );
+   memcpy( g_fileData + offsets.activeSpriteTextureSet, &activeSpriteTextureSetHeader, sizeof( activeSpriteTextureSetHeader ) );
+   g_file.size = 79;
+   gameData = CreateGameData();
+
+   TEST_ASSERT_NULL( gameData );
+   TEST_ASSERT_EQUAL_UINT( 2, g_fatalErrorCount );
+   TEST_ASSERT_EQUAL_UINT( 2, g_allocCount );
+   TEST_ASSERT_EQUAL_UINT( 2, g_freeCount );
+}
+
+void test_GameData_Create_TruncatedTileMapInfoIsRejected( void )
+{
+   GameDataTileMapHeader_t tileMapHeader = { 7, 104 };
+   GameData_t* gameData;
+
+   WriteValidGameData();
+   memcpy( g_fileData + 100, &tileMapHeader, sizeof( tileMapHeader ) );
+   g_file.size = 220;
+   gameData = CreateGameData();
+
+   TEST_ASSERT_NULL( gameData );
+   TEST_ASSERT_NOT_EQUAL_UINT( 0, g_fatalErrorCount );
    TEST_ASSERT_EQUAL_UINT( 3, g_allocCount );
    TEST_ASSERT_EQUAL_UINT( 3, g_freeCount );
-   TEST_ASSERT_EQUAL_UINT( 1, g_closeCount );
+}
+
+void test_GameData_Create_TruncatedTileMapDataIsRejected( void )
+{
+   GameDataFileOffsets_t offsets = { 32, 64, 96 };
+   GameDataTileMapHeader_t tileMapHeader = { 7, 64 };
+   GameDataTileMapInfo_t tileMapInfo = { 7, 1, 1, 1, 1, 0 };
+   GameData_t* gameData;
+
+   WriteValidGameData();
+   memcpy( g_fileData + 100, &tileMapHeader, sizeof( tileMapHeader ) );
+   memcpy( g_fileData + offsets.tileMaps + tileMapHeader.offset, &tileMapInfo, sizeof( tileMapInfo ) );
+   g_file.size = 220;
+   gameData = CreateGameData();
+
+   TEST_ASSERT_NULL( gameData );
+   TEST_ASSERT_NOT_EQUAL_UINT( 0, g_fatalErrorCount );
+   TEST_ASSERT_EQUAL_UINT( 3, g_allocCount );
+   TEST_ASSERT_EQUAL_UINT( 3, g_freeCount );
 }
 
 int main( void )
@@ -216,7 +289,11 @@ int main( void )
    RUN_TEST( test_GameData_Free_ReleasesGameDataAndFileAllocations );
    
    RUN_TEST( test_GameData_Create_InvalidMetadataCleansUpAllocatedObjects );
-   RUN_TEST( test_GameData_Create_InvalidTileMapOffsetFreesOffsetTable );
+   RUN_TEST( test_GameData_Create_InvalidFileOffsetCleansUpAllocatedObjects );
+   RUN_TEST( test_GameData_Create_TruncatedTileTexturesIsRejected );
+   RUN_TEST( test_GameData_Create_TruncatedActiveSpriteTexturesIsRejected );
+   RUN_TEST( test_GameData_Create_TruncatedTileMapInfoIsRejected );
+   RUN_TEST( test_GameData_Create_TruncatedTileMapDataIsRejected );
 
    return UNITY_END();
 }
