@@ -9,11 +9,9 @@ namespace DragonQuest3Editor.ViewModels
 
       public MainWindowViewModel()
       {
-         GameDataLoader loader = new();
-
          try
          {
-            _gameData = loader.LoadFromFile( Constants.GameDataFilePath );
+            _gameData = GameDataLoader.LoadFromFile( Constants.GameDataFilePath );
          }
          catch ( Exception e )
          {

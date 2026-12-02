@@ -40,7 +40,7 @@ namespace DragonQuest3Editor.GameData
          };
       }
 
-      public GameDataRoot LoadFromFile( string filePath )
+      public static GameDataRoot LoadFromFile( string filePath )
       {
          if ( !File.Exists( filePath ) )
          {
@@ -56,20 +56,18 @@ namespace DragonQuest3Editor.GameData
             throw new IOException( $"Error reading game data file: {ex.Message}", ex );
          }
 
-         if ( !_fileBytes?.Any() ?? true )
+         if ( _fileBytes?.Length == 0 )
          {
             throw new InvalidDataException( $"Game data file is empty: {filePath}" );
          }
 
-         GameDataRoot data = new()
-         {
-            Header = ReadFileHeader()
-         };
+         GameDataRoot data = new() { Header = ReadFileHeader() };
+         ReadTileTextureSet( data );
 
          return data;
       }
 
-      private GameDataHeader ReadFileHeader()
+      private static GameDataHeader ReadFileHeader()
       {
          if ( _fileBytes!.Length < Unsafe.SizeOf<GameDataHeader>())
          {
@@ -104,9 +102,31 @@ namespace DragonQuest3Editor.GameData
          return header;
       }
 
-      //private void ReadMapDataChunk( byte[] fileBytes, int offset )
-      //{
-      //   // TODO
-      //}
+      private static void ReadTileTextureSet( GameDataRoot root )
+      {
+         var offset = root.Header.FileOffsets.TileTextureSet;
+         if ( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() > _fileBytes!.Length )
+         {
+            throw new InvalidDataException( "Game data file is too short to contain a valid tile texture set header" );
+         }
+
+         root.TileTextureSetHeader = MemoryMarshal.Read<GameDataTileTextureSetHeader>( _fileBytes.AsSpan( offset ) );
+         if ( root.TileTextureSetHeader.TileSize != Constants.TileSize )
+         {
+            throw new InvalidDataException( $"Game data file contains a tile texture set with an invalid tile size, expected {Constants.TileSize}, but found {root.TileTextureSetHeader.TileSize}" );
+         }
+         if ( root.TileTextureSetHeader.TextureCount <= 0 )
+         {
+            throw new InvalidDataException( "Game data file contains a tile texture set with an invalid texture count" );
+         }
+
+         var pixelCount = root.TileTextureSetHeader.TextureCount * root.TileTextureSetHeader.TileSize * root.TileTextureSetHeader.TileSize;
+         if ( pixelCount * 4 > _fileBytes.Length - ( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() ) )
+         {
+            throw new InvalidDataException( "Game data file is too short to contain the expected number of tile textures" );
+         }
+
+         // TODO: load in the pixel data
+      }
    }
 }

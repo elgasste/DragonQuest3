@@ -6,5 +6,6 @@ namespace DragonQuest3Editor.GameData
    public struct GameDataRoot
    {
       public GameDataHeader Header;
+      public GameDataTileTextureSetHeader TileTextureSetHeader;
    }
 }
