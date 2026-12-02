@@ -3,9 +3,10 @@
 namespace DragonQuest3Editor.GameData
 {
    [StructLayout(LayoutKind.Sequential, Pack = 1)]
-   public struct GameDataTileMapHeaderSet
+   public struct GameDataTile
    {
-      public uint TileMapCount;
-      public GameDataTileMapHeader[] TileMapHeaders;
+      public uint TextureIndex;
+      public int IsPassable;
+      public uint Speed;
    }
 }

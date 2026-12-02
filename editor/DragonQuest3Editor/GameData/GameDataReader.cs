@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using DragonQuest3Editor.Enums;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -62,9 +63,9 @@ namespace DragonQuest3Editor.GameData
          }
 
          GameDataRoot data = new() { Header = ReadFileHeader() };
-         ReadTileTextureSet( data );
-         ReadActiveSpriteTextureSet( data );
-         ReadTileMaps( data );
+         ReadTileTextureSet( ref data );
+         ReadActiveSpriteTextureSet( ref data );
+         ReadTileMaps( ref data );
 
          return data;
       }
@@ -104,7 +105,7 @@ namespace DragonQuest3Editor.GameData
          return header;
       }
 
-      private static void ReadTileTextureSet( GameDataRoot root )
+      private static void ReadTileTextureSet( ref GameDataRoot root )
       {
          var offset = root.Header.FileOffsets.TileTextureSet;
          if ( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() > _fileBytes!.Length )
@@ -132,7 +133,7 @@ namespace DragonQuest3Editor.GameData
          _fileBytes.AsSpan( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( root.TileTextureSet.Pixels.AsSpan() ) );
       }
 
-      private static void ReadActiveSpriteTextureSet( GameDataRoot root )
+      private static void ReadActiveSpriteTextureSet( ref GameDataRoot root )
       {
          var offset = root.Header.FileOffsets.ActiveSpriteTextureSet;
          if ( offset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() > _fileBytes!.Length )
@@ -170,7 +171,7 @@ namespace DragonQuest3Editor.GameData
          _fileBytes.AsSpan( offset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( root.ActiveSpriteTextureSet.Pixels.AsSpan() ) );
       }
 
-      private static void ReadTileMaps( GameDataRoot root )
+      private static void ReadTileMaps( ref GameDataRoot root )
       {
          var offset = root.Header.FileOffsets.TileMaps;
          if ( offset + 4 > _fileBytes!.Length )
@@ -178,20 +179,52 @@ namespace DragonQuest3Editor.GameData
             throw new InvalidDataException( "Game data file is too short to contain a valid tile map header set" );
          }
 
-         root.TileMapHeaderSet.TileMapCount = MemoryMarshal.Read<uint>( _fileBytes.AsSpan( offset ) );
-         if ( root.TileMapHeaderSet.TileMapCount < 0 )
-         {
-            throw new InvalidDataException( "Game data file contains a tile map header set with an invalid tile map count" );
-         }
-         if ( offset + 4 + root.TileMapHeaderSet.TileMapCount * Unsafe.SizeOf<GameDataTileMapHeader>() > _fileBytes.Length )
+         var tileMapCount = MemoryMarshal.Read<uint>( _fileBytes.AsSpan( offset ) );
+         if ( offset + 4 + tileMapCount * Unsafe.SizeOf<GameDataTileMapHeader>() > _fileBytes.Length )
          {
             throw new InvalidDataException( "Game data file is too short to contain the expected number of tile map headers" );
          }
 
-         root.TileMapHeaderSet.TileMapHeaders = new GameDataTileMapHeader[root.TileMapHeaderSet.TileMapCount];
-         for ( int i = 0; i < root.TileMapHeaderSet.TileMapCount; i++ )
+         root.TileMaps = new GameDataTileMap[tileMapCount];
+         var endOfHeaders = offset + 4 + tileMapCount * Unsafe.SizeOf<GameDataTileMapHeader>();
+         var tileMapIds = new HashSet<uint>();
+
+         for ( int i = 0; i < tileMapCount; i++ )
          {
-            root.TileMapHeaderSet.TileMapHeaders[i] = MemoryMarshal.Read<GameDataTileMapHeader>( _fileBytes.AsSpan( offset + 4 + i * Unsafe.SizeOf<GameDataTileMapHeader>() ) );
+            root.TileMaps[i].Header = MemoryMarshal.Read<GameDataTileMapHeader>( _fileBytes.AsSpan( offset + 4 + i * Unsafe.SizeOf<GameDataTileMapHeader>() ) );
+            if ( endOfHeaders + root.TileMaps[i].Header.Offset > _fileBytes.Length )
+            {
+               throw new InvalidDataException( $"Game data file is too short to contain the expected tile map info for tile map {root.TileMaps[i].Header.Id}" );
+            }
+
+            root.TileMaps[i].Info = MemoryMarshal.Read<GameDataTileMapInfo>( _fileBytes.AsSpan( offset + root.TileMaps[i].Header.Offset ) );
+            if ( offset + root.TileMaps[i].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( root.TileMaps[i].Info.TilesX * root.TileMaps[i].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) > _fileBytes.Length )
+            {
+               throw new InvalidDataException( $"Game data file is too short to contain the expected tile data for tile map {root.TileMaps[i].Header.Id}" );
+            }
+            if ( !tileMapIds.Add( root.TileMaps[i].Info.Id ) )
+            {
+               throw new InvalidDataException( $"Game data file contains duplicate tile map id {root.TileMaps[i].Info.Id}" );
+            }
+
+            root.TileMaps[i].Tiles = new GameDataTile[root.TileMaps[i].Info.TilesX * root.TileMaps[i].Info.TilesY];
+            _fileBytes.AsSpan( offset + root.TileMaps[i].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>(), (int)( root.TileMaps[i].Info.TilesX * root.TileMaps[i].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) ).CopyTo( MemoryMarshal.AsBytes( root.TileMaps[i].Tiles.AsSpan() ) );
+
+            foreach ( var tile in root.TileMaps[i].Tiles )
+            {
+               if ( tile.IsPassable != 0 && tile.IsPassable != 1 )
+               {
+                  throw new InvalidDataException( $"Game data file contains a tile with an invalid passability value {tile.IsPassable} in tile map {root.TileMaps[i].Header.Id}" );
+               }
+               if ( tile.Speed >= (uint)TileSpeed.Count )
+               {
+                  throw new InvalidDataException( $"Game data file contains a tile with an invalid speed {tile.Speed} in tile map {root.TileMaps[i].Header.Id}" );
+               }
+               if ( tile.TextureIndex >= root.TileTextureSet.Header.TextureCount )
+               {
+                  throw new InvalidDataException( $"Game data file contains a tile with an invalid texture index {tile.TextureIndex} in tile map {root.TileMaps[i].Header.Id}" );
+               }
+            }
          }
       }
    }
