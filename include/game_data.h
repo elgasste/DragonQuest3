@@ -41,15 +41,6 @@ GameDataHeader_t;
 END_PACKED_STRUCT
 
 PACKED_STRUCT
-typedef struct GameDataObjectOffset_t
-{
-   u32 id;
-   i32 offset;
-}
-GameDataObjectOffset_t;
-END_PACKED_STRUCT
-
-PACKED_STRUCT
 typedef struct GameDataTileTextureSetHeader_t
 {
    u32 textureCount;
