@@ -5,13 +5,13 @@ namespace DragonQuest3Editor.ViewModels
 {
    public class MainWindowViewModel : ViewModelBase
    {
-      private GameDataRoot _gameData;
+      private GameData.GameData _gameData;
 
       public MainWindowViewModel()
       {
          try
          {
-            _gameData = GameDataReader.LoadFromFile( Constants.GameDataFilePath );
+            _gameData = GameDataReader.ReadFromFile( Constants.GameDataFilePath );
          }
          catch ( Exception e )
          {

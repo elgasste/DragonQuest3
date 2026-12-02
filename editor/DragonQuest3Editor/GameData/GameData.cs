@@ -3,7 +3,7 @@
 namespace DragonQuest3Editor.GameData
 {
    [StructLayout(LayoutKind.Sequential, Pack = 1)]
-   public struct GameDataRoot
+   public struct GameData
    {
       public GameDataHeader Header;
       public GameDataTileTextureSet TileTextureSet;
