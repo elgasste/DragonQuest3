@@ -42,61 +42,62 @@ namespace DragonQuest3Editor.GameData
 
       public static GameDataRoot LoadFromFile( string filePath )
       {
-         if ( !File.Exists( filePath ) )
+         if (!File.Exists(filePath))
          {
-            throw new FileNotFoundException( $"Game data file not found: {filePath}" );
+            throw new FileNotFoundException($"Game data file not found: {filePath}");
          }
 
          try
          {
-            _fileBytes = File.ReadAllBytes( filePath );
+            _fileBytes = File.ReadAllBytes(filePath);
          }
-         catch ( Exception ex )
+         catch (Exception ex)
          {
-            throw new IOException( $"Error reading game data file: {ex.Message}", ex );
+            throw new IOException($"Error reading game data file: {ex.Message}", ex);
          }
 
-         if ( _fileBytes?.Length == 0 )
+         if (_fileBytes?.Length == 0)
          {
-            throw new InvalidDataException( $"Game data file is empty: {filePath}" );
+            throw new InvalidDataException($"Game data file is empty: {filePath}");
          }
 
          GameDataRoot data = new() { Header = ReadFileHeader() };
-         ReadTileTextureSet( data );
+         ReadTileTextureSet(data);
+         ReadActiveSpriteTextureSet(data);
 
          return data;
       }
 
       private static GameDataHeader ReadFileHeader()
       {
-         if ( _fileBytes!.Length < Unsafe.SizeOf<GameDataHeader>())
+         if (_fileBytes!.Length < Unsafe.SizeOf<GameDataHeader>())
          {
-            throw new InvalidDataException( "Game data file is too short to contain a valid header" );
+            throw new InvalidDataException("Game data file is too short to contain a valid header");
          }
 
-         GameDataHeader header = MemoryMarshal.Read<GameDataHeader>( _fileBytes );
+         GameDataHeader header = MemoryMarshal.Read<GameDataHeader>(_fileBytes);
 
-         if ( header.MagicNumber0 != Constants.GameDataMagicNumber[0] ||
+         if (header.MagicNumber0 != Constants.GameDataMagicNumber[0] ||
               header.MagicNumber1 != Constants.GameDataMagicNumber[1] ||
               header.MagicNumber2 != Constants.GameDataMagicNumber[2] ||
-              header.MagicNumber3 != Constants.GameDataMagicNumber[3] )
+              header.MagicNumber3 != Constants.GameDataMagicNumber[3])
          {
-            throw new InvalidDataException( "Game data file header contains invalid magic number" );
+            throw new InvalidDataException("Game data file header contains invalid magic number");
          }
 
          // TODO: later on we might want to implement version migration, but for now we'll just look for an exact match
-         if ( header.Version.Major != Constants.GameDataLatestVersionMajor ||
+         if (header.Version.Major != Constants.GameDataLatestVersionMajor ||
               header.Version.Minor != Constants.GameDataLatestVersionMinor ||
-              header.Version.Maint != Constants.GameDataLatestVersionMaint )
+              header.Version.Maint != Constants.GameDataLatestVersionMaint)
          {
-            throw new InvalidDataException( $"Game data file version {header.Version.Major}.{header.Version.Minor}.{header.Version.Maint} is not supported. Expected version {Constants.GameDataLatestVersionMajor}.{Constants.GameDataLatestVersionMinor}.{Constants.GameDataLatestVersionMaint}." );
+            throw new InvalidDataException($"Game data file version {header.Version.Major}.{header.Version.Minor}.{header.Version.Maint} is not supported. Expected version {Constants.GameDataLatestVersionMajor}.{Constants.GameDataLatestVersionMinor}.{Constants.GameDataLatestVersionMaint}.");
          }
 
-         if ( header.FileOffsets.TileTextureSet < 0 || header.FileOffsets.TileTextureSet >= _fileBytes!.Length ||
+         if (header.FileOffsets.TileTextureSet < 0 || header.FileOffsets.TileTextureSet >= _fileBytes!.Length ||
               header.FileOffsets.ActiveSpriteTextureSet < 0 || header.FileOffsets.ActiveSpriteTextureSet >= _fileBytes!.Length ||
-              header.FileOffsets.TileMaps < 0 || header.FileOffsets.TileMaps >= _fileBytes!.Length )
+              header.FileOffsets.TileMaps < 0 || header.FileOffsets.TileMaps >= _fileBytes!.Length)
          {
-            throw new InvalidDataException( "Game data file header contains chunk offsets that are out of bounds" );
+            throw new InvalidDataException("Game data file header contains chunk offsets that are out of bounds");
          }
 
          return header;
@@ -105,29 +106,56 @@ namespace DragonQuest3Editor.GameData
       private static void ReadTileTextureSet( GameDataRoot root )
       {
          var offset = root.Header.FileOffsets.TileTextureSet;
-         if ( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() > _fileBytes!.Length )
+         if (offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() > _fileBytes!.Length)
          {
-            throw new InvalidDataException( "Game data file is too short to contain a valid tile texture set header" );
+            throw new InvalidDataException("Game data file is too short to contain a valid tile texture set header");
          }
 
          root.TileTextureSet.Header = MemoryMarshal.Read<GameDataTileTextureSetHeader>( _fileBytes.AsSpan( offset ) );
          if ( root.TileTextureSet.Header.TileSize != Constants.TileSize )
          {
-            throw new InvalidDataException( $"Game data file contains a tile texture set with an invalid tile size, expected {Constants.TileSize}, but found {root.TileTextureSet.Header.TileSize}" );
+            throw new InvalidDataException($"Game data file contains a tile texture set with an invalid tile size, expected {Constants.TileSize}, but found {root.TileTextureSet.Header.TileSize}");
          }
-         if ( root.TileTextureSet.Header.TextureCount <= 0 )
+         if ( root.TileTextureSet.Header.TextureCount < 0 )
          {
-            throw new InvalidDataException( "Game data file contains a tile texture set with an invalid texture count" );
+            throw new InvalidDataException("Game data file contains a tile texture set with an invalid texture count");
          }
 
          var pixelCount = root.TileTextureSet.Header.TextureCount * root.TileTextureSet.Header.TileSize * root.TileTextureSet.Header.TileSize;
          if ( pixelCount * 4 > _fileBytes.Length - ( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() ) )
          {
-            throw new InvalidDataException( "Game data file is too short to contain the expected number of tile textures" );
+            throw new InvalidDataException("Game data file is too short to contain the expected number of tile textures");
          }
 
          root.TileTextureSet.Pixels = new uint[pixelCount];
          _fileBytes.AsSpan( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( root.TileTextureSet.Pixels.AsSpan() ) );
+      }
+
+      private static void ReadActiveSpriteTextureSet( GameDataRoot root )
+      {
+         var offset = root.Header.FileOffsets.ActiveSpriteTextureSet;
+         if ( offset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() > _fileBytes!.Length )
+         {
+            throw new InvalidDataException("Game data file is too short to contain a valid active sprite texture set header");
+         }
+
+         root.ActiveSpriteTextureSet.Header = MemoryMarshal.Read<GameDataActiveSpriteTextureSetHeader>( _fileBytes.AsSpan( offset ) );
+         if ( root.ActiveSpriteTextureSet.Header.FrameSize != Constants.SpriteFrameSize )
+         {
+            throw new InvalidDataException( "Game data file contains an active sprite texture set with invalid frame size" );
+         }
+         if ( root.ActiveSpriteTextureSet.Header.TextureCount < 0 )
+         {
+            throw new InvalidDataException( "Game data file contains an active sprite texture set with an invalid texture count" );
+         }
+         if ( root.ActiveSpriteTextureSet.Header.FrameCount < 1 )
+         {
+            throw new InvalidDataException( "Game data file contains an active sprite texture set with an invalid frame count" );
+         }
+         if ( root.ActiveSpriteTextureSet.Header.TextureCount % ( root.ActiveSpriteTextureSet.Header.FrameCount * 4 ) != 0 )
+         {
+            throw new InvalidDataException( "Game data file contains an active sprite texture set with a texture count that does not match the frame count" );
+         }
       }
    }
 }

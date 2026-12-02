@@ -15,5 +15,6 @@
       public const byte GameDataLatestVersionMaint = 1;
 
       public const uint TileSize = 16;
+      public const uint SpriteFrameSize = 16;
    }
 }
