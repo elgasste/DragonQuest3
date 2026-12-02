@@ -1,6 +1,7 @@
 ﻿using DragonQuest3Editor.Enums;
 using System;
 using System.IO;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -108,13 +109,13 @@ namespace DragonQuest3Editor.GameDataFileOps
 
       private static void ReadTileTextureSet( ref GameData gameData )
       {
-         var offset = gameData.Header.FileOffsets.TileTextureSet;
-         if ( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() > _fileBytes!.Length )
+         var chunkOffset = gameData.Header.FileOffsets.TileTextureSet;
+         if ( chunkOffset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() > _fileBytes!.Length )
          {
             throw new InvalidDataException( "Game data file is too short to contain a valid tile texture set header" );
          }
 
-         gameData.TileTextureSet.Header = MemoryMarshal.Read<GameDataTileTextureSetHeader>( _fileBytes.AsSpan( offset ) );
+         gameData.TileTextureSet.Header = MemoryMarshal.Read<GameDataTileTextureSetHeader>( _fileBytes.AsSpan( chunkOffset ) );
          if ( gameData.TileTextureSet.Header.TileSize != Constants.TileSize )
          {
             throw new InvalidDataException( $"Game data file contains a tile texture set with an invalid tile size, expected {Constants.TileSize}, but found {gameData.TileTextureSet.Header.TileSize}" );
@@ -125,24 +126,24 @@ namespace DragonQuest3Editor.GameDataFileOps
          }
 
          var pixelCount = gameData.TileTextureSet.Header.TextureCount * gameData.TileTextureSet.Header.TileSize * gameData.TileTextureSet.Header.TileSize;
-         if ( pixelCount * 4 > _fileBytes.Length - ( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() ) )
+         if ( pixelCount * 4 > _fileBytes.Length - ( chunkOffset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() ) )
          {
             throw new InvalidDataException( "Game data file is too short to contain the expected number of tile textures" );
          }
 
          gameData.TileTextureSet.Pixels = new uint[pixelCount];
-         _fileBytes.AsSpan( offset + Unsafe.SizeOf<GameDataTileTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileTextureSet.Pixels.AsSpan() ) );
+         _fileBytes.AsSpan( chunkOffset + Unsafe.SizeOf<GameDataTileTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileTextureSet.Pixels.AsSpan() ) );
       }
 
       private static void ReadActiveSpriteTextureSet( ref GameData gameData )
       {
-         var offset = gameData.Header.FileOffsets.ActiveSpriteTextureSet;
-         if ( offset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() > _fileBytes!.Length )
+         var chunkOffset = gameData.Header.FileOffsets.ActiveSpriteTextureSet;
+         if ( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() > _fileBytes!.Length )
          {
             throw new InvalidDataException( "Game data file is too short to contain a valid active sprite texture set header" );
          }
 
-         gameData.ActiveSpriteTextureSet.Header = MemoryMarshal.Read<GameDataActiveSpriteTextureSetHeader>( _fileBytes.AsSpan( offset ) );
+         gameData.ActiveSpriteTextureSet.Header = MemoryMarshal.Read<GameDataActiveSpriteTextureSetHeader>( _fileBytes.AsSpan( chunkOffset ) );
          if ( gameData.ActiveSpriteTextureSet.Header.FrameSize != Constants.SpriteFrameSize )
          {
             throw new InvalidDataException( "Game data file contains an active sprite texture set with invalid frame size" );
@@ -163,68 +164,71 @@ namespace DragonQuest3Editor.GameDataFileOps
          var pixelCount = gameData.ActiveSpriteTextureSet.Header.TextureCount *
                           gameData.ActiveSpriteTextureSet.Header.FrameCount * 4 *
                           gameData.ActiveSpriteTextureSet.Header.FrameSize * gameData.ActiveSpriteTextureSet.Header.FrameSize;
-         if ( pixelCount * 4 > _fileBytes.Length - ( offset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() ) )
+         if ( pixelCount * 4 > _fileBytes.Length - ( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() ) )
          {
             throw new InvalidDataException( "Game data file is too short to contain the expected number of tile textures" );
          }
 
          gameData.ActiveSpriteTextureSet.Pixels = new uint[pixelCount];
-         _fileBytes.AsSpan( offset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.ActiveSpriteTextureSet.Pixels.AsSpan() ) );
+         _fileBytes.AsSpan( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.ActiveSpriteTextureSet.Pixels.AsSpan() ) );
       }
 
       private static void ReadTileMaps( ref GameData gameData )
       {
-         var offset = gameData.Header.FileOffsets.TileMaps;
-         if ( offset + 4 > _fileBytes!.Length )
+         var chunkOffset = gameData.Header.FileOffsets.TileMaps;
+         if ( chunkOffset + 4 > _fileBytes!.Length )
          {
             throw new InvalidDataException( "Game data file is too short to contain a valid tile map header set" );
          }
 
-         var tileMapCount = MemoryMarshal.Read<uint>( _fileBytes.AsSpan( offset ) );
-         if ( offset + 4 + tileMapCount * Unsafe.SizeOf<GameDataTileMapHeader>() > _fileBytes.Length )
+         var tileMapCount = MemoryMarshal.Read<uint>( _fileBytes.AsSpan( chunkOffset ) );
+         if ( chunkOffset + 4 + tileMapCount * Unsafe.SizeOf<GameDataTileMapHeader>() > _fileBytes.Length )
          {
             throw new InvalidDataException( "Game data file is too short to contain the expected number of tile map headers" );
          }
 
          gameData.TileMaps = new GameDataTileMap[tileMapCount];
-         var endOfHeaders = offset + 4 + tileMapCount * Unsafe.SizeOf<GameDataTileMapHeader>();
+         var endOfHeaders = chunkOffset + 4 + tileMapCount * Unsafe.SizeOf<GameDataTileMapHeader>();
          var tileMapIds = new HashSet<uint>();
 
          for ( int i = 0; i < tileMapCount; i++ )
          {
             ReadTileMap( ref gameData, i, endOfHeaders, ref tileMapIds );
          }
+
+         ValidatePortals( ref gameData );
       }
 
       private static void ReadTileMap( ref GameData gameData, int index, long endOfHeaders, ref HashSet<uint> tileMapIds )
       {
-         var offset = gameData.Header.FileOffsets.TileMaps;
+         var chunkOffset = gameData.Header.FileOffsets.TileMaps;
 
-         gameData.TileMaps[index].Header = MemoryMarshal.Read<GameDataTileMapHeader>( _fileBytes.AsSpan( offset + 4 + index * Unsafe.SizeOf<GameDataTileMapHeader>() ) );
+         gameData.TileMaps[index].Header = MemoryMarshal.Read<GameDataTileMapHeader>( _fileBytes.AsSpan( chunkOffset + 4 + index * Unsafe.SizeOf<GameDataTileMapHeader>() ) );
          if ( endOfHeaders + gameData.TileMaps[index].Header.Offset > _fileBytes!.Length )
          {
             throw new InvalidDataException( $"Game data file is too short to contain the expected tile map info for tile map {gameData.TileMaps[index].Header.Id}" );
          }
 
-         gameData.TileMaps[index].Info = MemoryMarshal.Read<GameDataTileMapInfo>( _fileBytes.AsSpan( offset + gameData.TileMaps[index].Header.Offset ) );
-         if ( offset + gameData.TileMaps[index].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[index].Info.TilesX * gameData.TileMaps[index].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) > _fileBytes.Length )
-         {
-            throw new InvalidDataException( $"Game data file is too short to contain the expected tile data for tile map {gameData.TileMaps[index].Header.Id}" );
-         }
+         gameData.TileMaps[index].Info = MemoryMarshal.Read<GameDataTileMapInfo>( _fileBytes.AsSpan( chunkOffset + gameData.TileMaps[index].Header.Offset ) );
          if ( !tileMapIds.Add( gameData.TileMaps[index].Info.Id ) )
          {
             throw new InvalidDataException( $"Game data file contains duplicate tile map id {gameData.TileMaps[index].Info.Id}" );
          }
 
          ReadTiles( ref gameData, index );
+         ReadPortals( ref gameData, index );
       }
 
       private static void ReadTiles( ref GameData gameData, int tileMapIndex )
       {
-         var offset = gameData.Header.FileOffsets.TileMaps;
+         var chunkOffset = gameData.Header.FileOffsets.TileMaps;
+         if ( chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) > _fileBytes!.Length )
+         {
+            throw new InvalidDataException( $"Game data file is too short to contain the expected tile data for tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+         }
 
          gameData.TileMaps[tileMapIndex].Tiles = new GameDataTile[gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY];
-         _fileBytes.AsSpan( offset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>(), (int)( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileMaps[tileMapIndex].Tiles.AsSpan() ) );
+         _fileBytes.AsSpan( chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>(), (int)( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileMaps[tileMapIndex].Tiles.AsSpan() ) );
          foreach ( var tile in gameData.TileMaps[tileMapIndex].Tiles )
          {
             if ( tile.IsPassable != 0 && tile.IsPassable != 1 )
@@ -238,6 +242,48 @@ namespace DragonQuest3Editor.GameDataFileOps
             if ( tile.TextureIndex >= gameData.TileTextureSet.Header.TextureCount )
             {
                throw new InvalidDataException( $"Game data file contains a tile with an invalid texture index {tile.TextureIndex} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+            }
+         }
+      }
+
+      private static void ReadPortals( ref GameData gameData, int tileMapIndex )
+      {
+         var chunkOffset = gameData.Header.FileOffsets.TileMaps;
+         var portalsOffset = chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() );
+         if ( portalsOffset + gameData.TileMaps[tileMapIndex].Info.PortalCount * Unsafe.SizeOf<GameDataPortalInfo>() > _fileBytes!.Length )
+         {
+            throw new InvalidDataException( $"Game data file is too short to contain the expected portal data for tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+         }
+
+         gameData.TileMaps[tileMapIndex].Portals = new GameDataPortalInfo[gameData.TileMaps[tileMapIndex].Info.PortalCount];
+         _fileBytes.AsSpan( (int)portalsOffset, (int)( gameData.TileMaps[tileMapIndex].Info.PortalCount * Unsafe.SizeOf<GameDataPortalInfo>() ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileMaps[tileMapIndex].Portals.AsSpan() ) );
+         foreach ( var portal in gameData.TileMaps[tileMapIndex].Portals )
+         {
+            if ( portal.SourceTileIndex >= gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY )
+            {
+               throw new InvalidDataException( $"Game data file contains a portal with an invalid source tile index {portal.SourceTileIndex} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+            }
+            if ( portal.DestinationDir >= (uint)Direction.Count )
+            {
+               throw new InvalidDataException( $"Game data file contains a portal with an invalid destination direction {portal.DestinationDir} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+            }
+         }
+      }
+
+      private static void ValidatePortals( ref GameData gameData )
+      {
+         foreach ( var tileMap in gameData.TileMaps )
+         {
+            foreach ( var portal in tileMap.Portals )
+            {
+               if ( !gameData.TileMaps.Any( tm => tm.Info.Id == portal.DestinationTileMapId ) )
+               {
+                  throw new InvalidDataException( $"Game data file contains a portal in tile map {tileMap.Header.Id} that points to a non-existent target tile map {portal.DestinationTileMapId}" );
+               }
+               if ( portal.DestinationTileIndex >= gameData.TileMaps.First( tm => tm.Info.Id == portal.DestinationTileMapId ).Info.TilesX * gameData.TileMaps.First( tm => tm.Info.Id == portal.DestinationTileMapId ).Info.TilesY )
+               {
+                  throw new InvalidDataException( $"Game data file contains a portal in tile map {tileMap.Header.Id} that points to an invalid target tile index {portal.DestinationTileIndex} in tile map {portal.DestinationTileMapId}" );
+               }
             }
          }
       }
