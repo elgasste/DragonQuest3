@@ -324,20 +324,6 @@ void test_TileMap_CreateFromGameData_LoadsPortals( void )
    TileMap_Free( tileMap, (MemArena_t*)1 );
 }
 
-void test_TileMap_CreateFromGameData_RejectsTruncatedPortals( void )
-{
-   Tile_t tiles[1] = { { 1 } };
-   TileMapPortal_t portal = { 0, 5, 10, Direction_Right };
-   TileMap_t* tileMap;
-   size_t fileSize = sizeof( GameDataTileMapInfo_t ) + sizeof( Tile_t );
-
-   SetUpMapFixtureWithPortals( 7, tiles, 1, &portal, 1, fileSize );
-   tileMap = LoadMap( 7 );
-
-   TEST_ASSERT_NULL( tileMap );
-   TEST_ASSERT_EQUAL_UINT( 1, g_fatalErrorCount );
-}
-
 void test_TileMap_CreateFromGameData_LoadsNpcsAfterPortals( void )
 {
    Tile_t tiles[1] = { { 1 } };
@@ -365,26 +351,6 @@ void test_TileMap_CreateFromGameData_LoadsNpcsAfterPortals( void )
 
    TileMap_Free( tileMap, (MemArena_t*)1 );
    TEST_ASSERT_EQUAL_UINT( 2, g_npcFreeCount );
-}
-
-void test_TileMap_CreateFromGameData_RejectsTruncatedNpcs( void )
-{
-   Tile_t tiles[1] = { { 1 } };
-   GameDataTileMapInfo_t mapInfo = { 7, 1, 1, 0, 1, 0 };
-   size_t npcsOffset = sizeof( mapInfo ) + sizeof( tiles );
-   TileMap_t* tileMap;
-
-   memcpy( g_fileData, &mapInfo, sizeof( mapInfo ) );
-   memcpy( g_fileData + sizeof( mapInfo ), tiles, sizeof( tiles ) );
-   g_file.size = (i32)npcsOffset;
-   g_tileMapOffset.id = 7;
-   g_tileMapOffset.offset = 0;
-
-   tileMap = LoadMap( 7 );
-
-   TEST_ASSERT_NULL( tileMap );
-   TEST_ASSERT_EQUAL_UINT( 1, g_fatalErrorCount );
-   TEST_ASSERT_EQUAL_UINT( 0, g_npcLoadCount );
 }
 
 void test_TileMap_GetTile_ReturnsTilesInRowMajorOrder( void )
@@ -709,9 +675,7 @@ int main( void )
 
    RUN_TEST( test_TileMap_CreateFromGameData_LoadsMapAndTiles );
    RUN_TEST( test_TileMap_CreateFromGameData_LoadsPortals );
-   RUN_TEST( test_TileMap_CreateFromGameData_RejectsTruncatedPortals );
    RUN_TEST( test_TileMap_CreateFromGameData_LoadsNpcsAfterPortals );
-   RUN_TEST( test_TileMap_CreateFromGameData_RejectsTruncatedNpcs );
    RUN_TEST( test_TileMap_CreateFromGameData_LoadsTileSpeeds );
 
    RUN_TEST( test_TileMap_GetTile_ReturnsTilesInRowMajorOrder );

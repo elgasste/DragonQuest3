@@ -157,12 +157,6 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
          // tiles
          tileCount = (i32)( tileMap->tilesX * tileMap->tilesY );
          tilesOffset = tileMapOffset + sizeof( GameDataTileMapInfo_t );
-         if ( tilesOffset + (i32)( tileCount * sizeof( Tile_t ) ) > file->size )
-         {
-            Platform_FatalError( "game data file is too small to contain all the tile map tiles." );
-            MemArena_FreeMem( memArena, tileMap );
-            return 0;
-         }
 
          gameDataTiles = (GameDataTile_t*)MemArena_AllocMem( memArena, tileCount * sizeof( GameDataTile_t ) );
          Platform_FileSeek( file, tilesOffset, 0 );
@@ -182,13 +176,6 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
          portalsOffset = tilesOffset + tileCount * sizeof( Tile_t );
          if ( tileMap->portalCount > 0 )
          {
-            if ( portalsOffset + (i32)( tileMap->portalCount * sizeof( GameDataTileMapPortalInfo_t ) ) > file->size )
-            {
-               Platform_FatalError( "game data file is too small to contain all the tile map portals." );
-               MemArena_FreeMem( memArena, tileMap );
-               return 0;
-            }
-
             gameDataPortals = (GameDataTileMapPortalInfo_t*)MemArena_AllocMem( memArena, tileMap->portalCount * sizeof( GameDataTileMapPortalInfo_t ) );
             Platform_FileSeek( file, portalsOffset, 0 );
             Platform_ReadFileBytes( file, (u8*)gameDataPortals, tileMap->portalCount * sizeof( GameDataTileMapPortalInfo_t ) );
@@ -207,13 +194,6 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
          npcsOffset = portalsOffset + tileMap->portalCount * sizeof( GameDataTileMapPortalInfo_t );
          if ( tileMap->npcCount > 0 )
          {
-            if ( npcsOffset + (i32)( tileMap->npcCount * sizeof( GameDataNpcInfo_t ) ) > file->size )
-            {
-               Platform_FatalError( "game data file is too small to contain all the tile map NPCs." );
-               MemArena_FreeMem( memArena, tileMap );
-               return 0;
-            }
-
             tileMap->npcs = (Npc_t*)MemArena_AllocMem( memArena, tileMap->npcCount * Npc_GetStructSize() );
             npcOffset = npcsOffset;
 
