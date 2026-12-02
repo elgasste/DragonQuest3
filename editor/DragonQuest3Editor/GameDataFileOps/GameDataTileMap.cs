@@ -9,5 +9,6 @@ namespace DragonQuest3Editor.GameDataFileOps
       public GameDataTileMapInfo Info;
       public GameDataTile[] Tiles;
       public GameDataPortalInfo[] Portals;
+      public GameDataNpcInfo[] Npcs;
    }
 }

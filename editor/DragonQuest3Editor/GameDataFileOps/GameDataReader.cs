@@ -1,7 +1,5 @@
 ﻿using DragonQuest3Editor.Enums;
-using System;
 using System.IO;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -217,6 +215,7 @@ namespace DragonQuest3Editor.GameDataFileOps
 
          ReadTiles( ref gameData, index );
          ReadPortals( ref gameData, index );
+         ReadNpcs( ref gameData, index );
       }
 
       private static void ReadTiles( ref GameData gameData, int tileMapIndex )
@@ -266,6 +265,42 @@ namespace DragonQuest3Editor.GameDataFileOps
             if ( portal.DestinationDir >= (uint)Direction.Count )
             {
                throw new InvalidDataException( $"Game data file contains a portal with an invalid destination direction {portal.DestinationDir} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+            }
+         }
+      }
+
+      private static void ReadNpcs( ref GameData gameData, int tileMapIndex )
+      {
+         var chunkOffset = gameData.Header.FileOffsets.TileMaps;
+         var npcsOffset = chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) + ( gameData.TileMaps[tileMapIndex].Info.PortalCount * Unsafe.SizeOf<GameDataPortalInfo>() );
+         if ( npcsOffset + gameData.TileMaps[tileMapIndex].Info.NpcCount * Unsafe.SizeOf<GameDataNpcInfo>() > _fileBytes!.Length )
+         {
+            throw new InvalidDataException( $"Game data file is too short to contain the expected NPC data for tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+         }
+
+         gameData.TileMaps[tileMapIndex].Npcs = new GameDataNpcInfo[gameData.TileMaps[tileMapIndex].Info.NpcCount];
+         _fileBytes.AsSpan( (int)npcsOffset, (int)( gameData.TileMaps[tileMapIndex].Info.NpcCount * Unsafe.SizeOf<GameDataNpcInfo>() ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileMaps[tileMapIndex].Npcs.AsSpan() ) );
+         foreach ( var npc in gameData.TileMaps[tileMapIndex].Npcs )
+         {
+            if ( npc.TileIndex >= gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY )
+            {
+               throw new InvalidDataException( $"Game data file contains an NPC with an invalid tile index {npc.TileIndex} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+            }
+            if ( npc.Width <= 0 || npc.Height <= 0 )
+            {
+               throw new InvalidDataException( $"Game data file contains an NPC with an invalid width {npc.Width} or height {npc.Height} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+            }
+            if ( npc.Direction >= (uint)Direction.Count )
+            {
+               throw new InvalidDataException( $"Game data file contains an NPC with an invalid direction {npc.Direction} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+            }
+            if ( npc.SpriteTextureIndex >= gameData.ActiveSpriteTextureSet.Header.TextureCount )
+            {
+               throw new InvalidDataException( $"Game data file contains an NPC with an invalid sprite texture index {npc.SpriteTextureIndex} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
+            }
+            if ( npc.Wanders != 0 && npc.Wanders != 1 )
+            {
+               throw new InvalidDataException( $"Game data file contains an NPC with an invalid wanders value {npc.Wanders} in tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
             }
          }
       }
