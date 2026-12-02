@@ -7,11 +7,7 @@ namespace DragonQuest3Editor.GameDataFileOps
 {
    public class GameDataReader
    {
-      private static byte[]? _fileBytes;
-
-      public GameDataReader()
-      {
-      }
+      private byte[]? _fileBytes;
 
       public static GameData GetDefaultGameData()
       {
@@ -41,7 +37,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          };
       }
 
-      public static GameData ReadFromFile( string filePath )
+      public GameData ReadFromFile( string filePath )
       {
          if ( !File.Exists( filePath ) )
          {
@@ -70,7 +66,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          return gameData;
       }
 
-      private static GameDataHeader ReadFileHeader()
+      private GameDataHeader ReadFileHeader()
       {
          if ( _fileBytes!.Length < Unsafe.SizeOf<GameDataHeader>() )
          {
@@ -105,7 +101,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          return header;
       }
 
-      private static void ReadTileTextureSet( ref GameData gameData )
+      private void ReadTileTextureSet( ref GameData gameData )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileTextureSet;
          if ( chunkOffset + Unsafe.SizeOf<GameDataTileTextureSetHeader>() > _fileBytes!.Length )
@@ -133,7 +129,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          _fileBytes.AsSpan( chunkOffset + Unsafe.SizeOf<GameDataTileTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileTextureSet.Pixels.AsSpan() ) );
       }
 
-      private static void ReadActiveSpriteTextureSet( ref GameData gameData )
+      private void ReadActiveSpriteTextureSet( ref GameData gameData )
       {
          var chunkOffset = gameData.Header.FileOffsets.ActiveSpriteTextureSet;
          if ( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() > _fileBytes!.Length )
@@ -171,7 +167,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          _fileBytes.AsSpan( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.ActiveSpriteTextureSet.Pixels.AsSpan() ) );
       }
 
-      private static void ReadTileMaps( ref GameData gameData )
+      private void ReadTileMaps( ref GameData gameData )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileMaps;
          if ( chunkOffset + 4 > _fileBytes!.Length )
@@ -197,7 +193,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          ValidatePortals( ref gameData );
       }
 
-      private static void ReadTileMap( ref GameData gameData, int index, long endOfHeaders, ref HashSet<uint> tileMapIds )
+      private void ReadTileMap( ref GameData gameData, int index, long endOfHeaders, ref HashSet<uint> tileMapIds )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileMaps;
 
@@ -218,7 +214,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          ReadNpcs( ref gameData, index );
       }
 
-      private static void ReadTiles( ref GameData gameData, int tileMapIndex )
+      private void ReadTiles( ref GameData gameData, int tileMapIndex )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileMaps;
          if ( chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) > _fileBytes!.Length )
@@ -245,7 +241,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          }
       }
 
-      private static void ReadPortals( ref GameData gameData, int tileMapIndex )
+      private void ReadPortals( ref GameData gameData, int tileMapIndex )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileMaps;
          var portalsOffset = chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() );
@@ -269,7 +265,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          }
       }
 
-      private static void ReadNpcs( ref GameData gameData, int tileMapIndex )
+      private void ReadNpcs( ref GameData gameData, int tileMapIndex )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileMaps;
          var npcsOffset = chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) + ( gameData.TileMaps[tileMapIndex].Info.PortalCount * Unsafe.SizeOf<GameDataPortalInfo>() );

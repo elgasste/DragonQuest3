@@ -11,14 +11,15 @@ namespace DragonQuest3Editor.ViewModels
       {
          try
          {
-            _gameData = GameDataReader.ReadFromFile( Constants.GameDataFilePath );
+            GameDataReader gameDataReader = new();
+            _gameData = gameDataReader.ReadFromFile( Constants.GameDataFilePath );
          }
          catch ( Exception e )
          {
             var msg = $"Error loading game data: {e.Message}\n\nWould you like to continue with an empty game data file?";
             var result = MessageBox.Show( msg, "Error", MessageBoxButton.YesNo, MessageBoxImage.Error );
 
-            if( result == MessageBoxResult.No )
+            if ( result == MessageBoxResult.No )
             {
                Application.Current.Shutdown();
             }
@@ -26,6 +27,16 @@ namespace DragonQuest3Editor.ViewModels
             {
                _gameData = GameDataReader.GetDefaultGameData();
             }
+         }
+
+         // TODO: this is purely for testing purposes, it'll go somewhere else later
+         var question = "Try writing the game data to a file?";
+         var response = MessageBox.Show( question, "Write Game Data", MessageBoxButton.YesNo, MessageBoxImage.Question );
+
+         if ( response == MessageBoxResult.Yes )
+         {
+            GameDataWriter gameDataWriter = new();
+            gameDataWriter.WriteToFile( _gameData, Constants.GameDataTestFilePath );
          }
       }
    }
