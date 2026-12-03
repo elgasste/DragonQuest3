@@ -12,7 +12,9 @@ namespace DragonQuest3Editor.ViewModels
          try
          {
             GameDataReader gameDataReader = new();
+            // MUFFINS
             _gameData = gameDataReader.ReadFromFile( Constants.GameDataFilePath );
+            //_gameData = gameDataReader.ReadFromFile( Constants.GameDataTestFilePath );
          }
          catch ( Exception e )
          {
@@ -35,8 +37,7 @@ namespace DragonQuest3Editor.ViewModels
 
          if ( response == MessageBoxResult.Yes )
          {
-            GameDataWriter gameDataWriter = new();
-            gameDataWriter.WriteToFile( _gameData, Constants.GameDataTestFilePath );
+            GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataTestFilePath );
          }
       }
    }
