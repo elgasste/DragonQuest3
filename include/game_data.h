@@ -5,7 +5,8 @@
 #include "direction.h"
 #include "platform.h"
 
-#define GAME_DATA_MAGIC "DW3D"
+#define GAME_DATA_MAGIC         "DW3D"
+#define GAME_DATA_MAX_PLAYERS   4
 
 typedef struct File_t File_t;
 typedef struct MemArena_t MemArena_t;
@@ -25,6 +26,7 @@ typedef struct GameDataFileOffsets_t
 {
    i32 tileTextureSet;
    i32 activeSpriteTextureSet;
+   i32 startupInfo;
    i32 tileMaps;
 }
 GameDataFileOffsets_t;
@@ -98,7 +100,7 @@ typedef struct GameDataStartupInfo_t
 
    u32 startTileMapId;
    u32 startTileMapTileIndex;
-   Direction_t startTileMapDirection;
+   Direction_t startPlayerDirection;
    b32 isAM;
    r32 daylightFactor;
 }
@@ -153,7 +155,9 @@ File_t* GameData_GetFile( GameData_t* gameData );
 GameDataVersion_t GameData_GetVersion( GameData_t* gameData );
 GameDataFileOffsets_t GameData_GetFileOffsets( GameData_t* gameData );
 GameDataTileMapHeader_t GameData_GetTileMapOffset( GameData_t* gameData, u32 tileMapId );
+GameDataStartupInfo_t GameData_GetStartupInfo( GameData_t* gameData );
 u32 GameData_GetTileMapCount( GameData_t* gameData );
+b32 GameData_HasTileMap( GameData_t* gameData, u32 tileMapId );
 
 void GameData_SetTileMapOffsets( GameData_t* gameData, GameDataTileMapHeader_t* headers, u32 count );
 

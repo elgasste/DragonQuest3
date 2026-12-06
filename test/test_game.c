@@ -18,6 +18,8 @@
 #include "clock.h"
 #include "display.h"
 #include "game.h"
+#include "game_data.h"
+#include "platform.h"
 #include "sprite.h"
 #include "unity.h"
 
@@ -69,6 +71,9 @@ global u32 g_tileMapId;
 global u32 g_tileMapCenterEntityCount;
 global AnimationChain_t* g_animationChain;
 global r32 g_dayFilterIntensity;
+global GameDataStartupInfo_t g_gameDataStartupInfo;
+global b32 g_gameDataHasTileMap;
+global u32 g_platformFatalErrorCount;
 
 void* MemArena_AllocMem( MemArena_t* arena, size_t size )
 {
@@ -286,6 +291,25 @@ void GameData_Free( GameData_t* gameData, MemArena_t* memArena )
 {
    MemArena_FreeMem( memArena, gameData );
    g_gameDataFreeCount++;
+}
+
+GameDataStartupInfo_t GameData_GetStartupInfo( GameData_t* gameData )
+{
+   UNUSED_PARAM( gameData );
+   return g_gameDataStartupInfo;
+}
+
+b32 GameData_HasTileMap( GameData_t* gameData, u32 tileMapId )
+{
+   UNUSED_PARAM( gameData );
+   UNUSED_PARAM( tileMapId );
+   return g_gameDataHasTileMap;
+}
+
+void Platform_FatalError( const char* message )
+{
+   UNUSED_PARAM( message );
+   g_platformFatalErrorCount++;
 }
 
 TileTextureSet_t* TileTextureSet_CreateFromGameData( MemArena_t* memArena, GameData_t* gameData )
@@ -605,6 +629,18 @@ void setUp( void )
    g_tileMapId = 1;
    g_tileMapCenterEntityCount = 0;
    g_dayFilterIntensity = 1.0f;
+   g_gameDataStartupInfo.playerCount = GAME_DATA_MAX_PLAYERS;
+   g_gameDataStartupInfo.playerSpriteSizeX = 12;
+   g_gameDataStartupInfo.playerSpriteSizeY = 12;
+   g_gameDataStartupInfo.playerSpriteOffsetX = -2;
+   g_gameDataStartupInfo.playerSpriteOffsetY = -4;
+   g_gameDataStartupInfo.startTileMapId = 1;
+   g_gameDataStartupInfo.startTileMapTileIndex = 40;
+   g_gameDataStartupInfo.startPlayerDirection = Direction_Down;
+   g_gameDataStartupInfo.isAM = False;
+   g_gameDataStartupInfo.daylightFactor = 1.0f;
+   g_gameDataHasTileMap = True;
+   g_platformFatalErrorCount = 0;
    if ( g_tileMap )
    {
       g_tileMap->info.flags = 0;
@@ -741,13 +777,64 @@ void test_Game_Create_InitializesPlayerOrder( void )
 {
    Game_t* game = CreateGame();
 
-   TEST_ASSERT_EQUAL_UINT( GAME_MAX_PLAYERS, Game_GetPlayerCount( game ) );
-   for ( u32 i = 0; i < GAME_MAX_PLAYERS; i++ )
+   TEST_ASSERT_EQUAL_UINT( GAME_DATA_MAX_PLAYERS, Game_GetPlayerCount( game ) );
+   for ( u32 i = 0; i < GAME_DATA_MAX_PLAYERS; i++ )
    {
       TEST_ASSERT_EQUAL_UINT( i, Game_GetPlayerOrder( game )[i] );
    }
 
    Game_Free( game, (MemArena_t*)1 );
+}
+
+void test_Game_Create_UsesStartupInfoForPlayersAndDayState( void )
+{
+   Game_t* game;
+   Vector4i32_t playerRect;
+
+   g_gameDataStartupInfo.playerCount = 2;
+   g_gameDataStartupInfo.playerSpriteSizeX = 8;
+   g_gameDataStartupInfo.playerSpriteSizeY = 10;
+   g_gameDataStartupInfo.playerSpriteOffsetX = 3;
+   g_gameDataStartupInfo.playerSpriteOffsetY = -5;
+   g_gameDataStartupInfo.startTileMapId = 7;
+   g_gameDataStartupInfo.startTileMapTileIndex = 23;
+   g_gameDataStartupInfo.startPlayerDirection = Direction_Left;
+   g_gameDataStartupInfo.isAM = True;
+   g_gameDataStartupInfo.daylightFactor = 0.25f;
+
+   game = CreateGame();
+
+   TEST_ASSERT_EQUAL_UINT( 2, Game_GetPlayerCount( game ) );
+   TEST_ASSERT_EQUAL_UINT( 7, g_tileMapId );
+   TEST_ASSERT_EQUAL_UINT( 23, Entity_GetTileIndex( Game_GetPlayerEntity( game, 0 ) ) );
+   TEST_ASSERT_EQUAL_UINT( 23, Entity_GetTileIndex( Game_GetPlayerEntity( game, 1 ) ) );
+   playerRect = Entity_GetRect( Game_GetPlayerEntity( game, 0 ) );
+   TEST_ASSERT_EQUAL_INT( 8 * WORLD_UNITS_PER_PIXEL, playerRect.w );
+   TEST_ASSERT_EQUAL_INT( 10 * WORLD_UNITS_PER_PIXEL, playerRect.h );
+   TEST_ASSERT_EQUAL_INT( 3, Entity_GetSpriteOffset( Game_GetPlayerEntity( game, 0 ) ).x );
+   TEST_ASSERT_EQUAL_INT( -5, Entity_GetSpriteOffset( Game_GetPlayerEntity( game, 0 ) ).y );
+   TEST_ASSERT_EQUAL_INT( Direction_Left, g_playerSpriteDirection );
+   TEST_ASSERT_TRUE( Game_GetIsAM( game ) );
+   TEST_ASSERT_EQUAL_FLOAT( 0.25f, Game_GetDaylightFactor( game ) );
+
+   Game_Free( game, (MemArena_t*)1 );
+}
+
+void test_Game_Create_InvalidStartTileMapCleansUpAndReturnsNull( void )
+{
+   Game_t* game;
+
+   g_gameDataHasTileMap = False;
+   game = CreateGame();
+
+   TEST_ASSERT_NULL( game );
+   TEST_ASSERT_EQUAL_UINT( 1, g_platformFatalErrorCount );
+   TEST_ASSERT_EQUAL_UINT( 1, g_tileTextureSetFreeCount );
+   TEST_ASSERT_EQUAL_UINT( 1, g_activeSpriteTextureSetFreeCount );
+   TEST_ASSERT_EQUAL_UINT( 1, g_gameDataFreeCount );
+   TEST_ASSERT_EQUAL_UINT( 1, g_animationChainFreeCount );
+   TEST_ASSERT_EQUAL_UINT( 0, g_tileMapFreeCount );
+   TEST_ASSERT_EQUAL_UINT( g_allocCount, g_freeCount );
 }
 
 void test_Game_Create_InitializesDependenciesAndDefaultState( void )
@@ -986,6 +1073,8 @@ int main( void )
    
    RUN_TEST( test_Game_Create_InitializesPlayerOrder );
    RUN_TEST( test_Game_Create_InitializesDependenciesAndDefaultState );
+   RUN_TEST( test_Game_Create_UsesStartupInfoForPlayersAndDayState );
+   RUN_TEST( test_Game_Create_InvalidStartTileMapCleansUpAndReturnsNull );
    
    RUN_TEST( test_Game_IncrementDaylightFactor_ChangesByOneFrame );
    RUN_TEST( test_Game_IncrementDaylightFactor_ReversesAtDaylightBoundaries );

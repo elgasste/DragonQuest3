@@ -11,7 +11,8 @@ struct GameData_t
    File_t* file;
    GameDataHeader_t header;
 
-   GameDataTileMapHeaderSet_t tileMapHeaders;
+   GameDataStartupInfo_t startupInfo;
+   GameDataTileMapHeaderSet_t tileMapHeaderSet;
 };
 
 internal b32 GameData_LoadMetaData( GameData_t* gameData );
@@ -21,6 +22,7 @@ internal b32 GameData_ValidateTileTextureSet( GameData_t* gameData );
 internal b32 GameData_ValidateActiveSpriteTextureSet( GameData_t* gameData );
 internal b32 GameData_ValidateTileMaps( GameData_t* gameData );
 internal b32 GameData_LoadTileMapOffsets( GameData_t* gameData, MemArena_t* memArena );
+internal b32 GameData_LoadStartupInfo( GameData_t* gameData );
 
 size_t GameData_GetStructSize( void )
 {
@@ -30,16 +32,22 @@ size_t GameData_GetStructSize( void )
 GameData_t* GameData_Create( MemArena_t* memArena, const char* filePath )
 {
    GameData_t* gameData = (GameData_t*)MemArena_AllocMem( memArena, sizeof( GameData_t ) );
+   memset( gameData, 0, sizeof( GameData_t ) );
 
    gameData->file = (File_t*)MemArena_AllocMem( memArena, sizeof( File_t ) );
    Platform_OpenFile(gameData->file, filePath );
 
    if ( !GameData_LoadMetaData( gameData ) ||
         !GameData_IsValid( gameData ) ||
-        !GameData_LoadTileMapOffsets( gameData, memArena ) )
+        !GameData_LoadTileMapOffsets( gameData, memArena ) ||
+        !GameData_LoadStartupInfo( gameData ) )
    {
       Platform_FatalError( "failed to load game data." );
       Platform_CloseFile( gameData->file );
+      if ( gameData->tileMapHeaderSet.tileMapHeaders )
+      {
+         MemArena_FreeMem( memArena, gameData->tileMapHeaderSet.tileMapHeaders );
+      }
       MemArena_FreeMem( memArena, gameData->file );
       MemArena_FreeMem( memArena, gameData );
       return 0;
@@ -52,7 +60,7 @@ void GameData_Free( GameData_t* gameData, MemArena_t* memArena )
 {
    Platform_CloseFile( gameData->file );
 
-   MemArena_FreeMem( memArena, gameData->tileMapHeaders.tileMapHeaders );
+   MemArena_FreeMem( memArena, gameData->tileMapHeaderSet.tileMapHeaders );
    MemArena_FreeMem( memArena, gameData->file );
    MemArena_FreeMem( memArena, gameData );
 }
@@ -77,11 +85,11 @@ GameDataTileMapHeader_t GameData_GetTileMapOffset( GameData_t* gameData, u32 til
    u32 i;
    GameDataTileMapHeader_t notFoundHeader;
 
-   for ( i = 0; i < gameData->tileMapHeaders.tileMapCount; i++ )
+   for ( i = 0; i < gameData->tileMapHeaderSet.tileMapCount; i++ )
    {
-      if ( gameData->tileMapHeaders.tileMapHeaders[i].id == tileMapId )
+      if ( gameData->tileMapHeaderSet.tileMapHeaders[i].id == tileMapId )
       {
-         return gameData->tileMapHeaders.tileMapHeaders[i];
+         return gameData->tileMapHeaderSet.tileMapHeaders[i];
       }
    }
 
@@ -90,15 +98,35 @@ GameDataTileMapHeader_t GameData_GetTileMapOffset( GameData_t* gameData, u32 til
    return notFoundHeader;
 }
 
+GameDataStartupInfo_t GameData_GetStartupInfo( GameData_t* gameData )
+{
+   return gameData->startupInfo;
+}
+
 u32 GameData_GetTileMapCount( GameData_t* gameData )
 {
-   return gameData->tileMapHeaders.tileMapCount;
+   return gameData->tileMapHeaderSet.tileMapCount;
+}
+
+b32 GameData_HasTileMap( GameData_t* gameData, u32 tileMapId )
+{
+   u32 i;
+
+   for ( i = 0; i < gameData->tileMapHeaderSet.tileMapCount; i++ )
+   {
+      if ( gameData->tileMapHeaderSet.tileMapHeaders[i].id == tileMapId )
+      {
+         return True;
+      }
+   }
+
+   return False;
 }
 
 void GameData_SetTileMapOffsets( GameData_t* gameData, GameDataTileMapHeader_t* headers, u32 count )
 {
-   gameData->tileMapHeaders.tileMapHeaders = headers;
-   gameData->tileMapHeaders.tileMapCount = count;
+   gameData->tileMapHeaderSet.tileMapHeaders = headers;
+   gameData->tileMapHeaderSet.tileMapCount = count;
 }
 
 internal b32 GameData_LoadMetaData( GameData_t* gameData )
@@ -153,6 +181,13 @@ internal b32 GameData_ValidateFileOffsets( GameData_t* gameData )
    if ( gameData->header.fileOffsets.activeSpriteTextureSet > gameData->file->size )
    {
       Platform_FatalError( "game data file has an invalid active sprite texture set offset." );
+      return False;
+   }
+
+   // startup info
+   if ( gameData->header.fileOffsets.startupInfo > gameData->file->size )
+   {
+      Platform_FatalError( "game data file has an invalid startup info offset." );
       return False;
    }
 
@@ -302,7 +337,67 @@ internal b32 GameData_LoadTileMapOffsets( GameData_t* gameData, MemArena_t* memA
       }
    }
 
-   gameData->tileMapHeaders = tileMapHeaderSet;
+   gameData->tileMapHeaderSet = tileMapHeaderSet;
+
+   return True;
+}
+
+internal b32 GameData_LoadStartupInfo( GameData_t* gameData )
+{
+   u32 i;
+   b32 found;
+
+   if ( gameData->header.fileOffsets.startupInfo + (i32)sizeof( GameDataStartupInfo_t ) > gameData->file->size )
+   {
+      Platform_FatalError( "game data file is too small to contain startup info." );
+      return False;
+   }
+
+   Platform_FileSeek( gameData->file, gameData->header.fileOffsets.startupInfo, 0 );
+   Platform_ReadFileBytes( gameData->file, (u8*)&( gameData->startupInfo ), sizeof( GameDataStartupInfo_t ) );
+
+   if ( gameData->startupInfo.playerCount == 0 || gameData->startupInfo.playerCount > GAME_DATA_MAX_PLAYERS )
+   {
+      Platform_FatalError( "startup info has invalid player count." );
+      return False;
+   }
+   if ( gameData->startupInfo.playerSpriteSizeX <= 0 || gameData->startupInfo.playerSpriteSizeY <= 0 )
+   {
+      Platform_FatalError( "startup info has invalid player sprite size." );
+      return False;
+   }
+   if ( gameData->startupInfo.startPlayerDirection < 0 || gameData->startupInfo.startPlayerDirection >= Direction_Count )
+   {
+      Platform_FatalError( "startup info has invalid start player direction." );
+      return False;
+   }
+   if ( gameData->startupInfo.isAM < 0 || gameData->startupInfo.isAM > 1 )
+   {
+      Platform_FatalError( "startup info has invalid isAM value." );
+      return False;
+   }
+   if ( gameData->startupInfo.daylightFactor < 0.0f || gameData->startupInfo.daylightFactor > 1.0f )
+   {
+      Platform_FatalError( "startup info has invalid daylight factor." );
+      return False;
+   }
+
+   // we can't easily check whether the start tile index is valid, since we haven't actually loaded the tile map yet,
+   // but we can at least check for a valid tile map ID.
+   found = False;
+   for ( i = 0; i < gameData->tileMapHeaderSet.tileMapCount; i++ )
+   {
+      if ( gameData->tileMapHeaderSet.tileMapHeaders[i].id == gameData->startupInfo.startTileMapId )
+      {
+         found = True;
+         break;
+      }
+   }
+   if ( !found )
+   {
+      Platform_FatalError( "startup info has invalid start tile map id." );
+      return False;
+   }
 
    return True;
 }
