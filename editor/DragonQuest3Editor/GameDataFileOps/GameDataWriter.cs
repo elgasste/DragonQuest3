@@ -1,0 +1,105 @@
+﻿using System.IO;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows;
+
+namespace DragonQuest3Editor.GameDataFileOps
+{
+   public static class GameDataWriter
+   {
+      public static void WriteToFile( ref GameData gameData, string filePath )
+      {
+         if ( gameData.TileMaps.Length == 0 )
+         {
+            MessageBox.Show( "You must have at least one tile map.", "No tile maps found", MessageBoxButton.OK, MessageBoxImage.Error );
+            return;
+         }
+
+         UpdateFileOffsets( ref gameData );
+
+         using FileStream fs = new( filePath, FileMode.Create, FileAccess.Write );
+         WriteHeader( fs, ref gameData.Header );
+         WriteChunks( fs, ref gameData );
+      }
+
+      private static void UpdateFileOffsets( ref GameData gameData )
+      {
+         // It's important that these are written in the correct order, and that they
+         // match the order we write the chunks to the file in WriteChunks().
+         gameData.Header.FileOffsets.TileTextureSet = Unsafe.SizeOf<GameDataHeader>();
+         gameData.Header.FileOffsets.ActiveSpriteTextureSet = gameData.Header.FileOffsets.TileTextureSet +
+                                                              Unsafe.SizeOf<GameDataTileTextureSetHeader>() +
+                                                              gameData.TileTextureSet.Pixels.Length * 4;
+         gameData.Header.FileOffsets.TileMaps = gameData.Header.FileOffsets.ActiveSpriteTextureSet +
+                                                Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() +
+                                                gameData.ActiveSpriteTextureSet.Pixels.Length * 4;
+      }
+
+      private static void WriteHeader( FileStream fs, ref GameDataHeader header )
+      {
+         ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref header, 1 ) );
+         fs.Write( bytes );
+      }
+
+      private static void WriteChunks( FileStream fs, ref GameData gameData )
+      {
+         // Make sure these coincide with the order we write the file offsets in UpdateFileOffsets().
+         WriteTileTextureSet( fs, ref gameData.TileTextureSet );
+         WriteActiveSpriteTextureSet( fs, ref gameData.ActiveSpriteTextureSet );
+         WriteTileMaps( fs, ref gameData.TileMaps, gameData.Header.FileOffsets.TileMaps );
+      }
+
+      private static void WriteTileTextureSet( FileStream fs, ref GameDataTileTextureSet tileTextureSet )
+      {
+         ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref tileTextureSet.Header, 1 ) );
+         fs.Write( bytes );
+         bytes = MemoryMarshal.AsBytes( tileTextureSet.Pixels.AsSpan() );
+         fs.Write( bytes );
+      }
+
+      private static void WriteActiveSpriteTextureSet( FileStream fs, ref GameDataActiveSpriteTextureSet activeSpriteTextureSet )
+      {
+         ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref activeSpriteTextureSet.Header, 1 ) );
+         fs.Write( bytes );
+         bytes = MemoryMarshal.AsBytes( activeSpriteTextureSet.Pixels.AsSpan() );
+         fs.Write( bytes );
+      }
+
+      private static void WriteTileMaps( FileStream fs, ref GameDataTileMap[] tileMaps, int tileMapsOffset )
+      {
+         // tile map count
+         byte[] tileMapCountBytes = BitConverter.GetBytes( tileMaps.Length );
+         fs.Write( tileMapCountBytes );
+
+         ReadOnlySpan<byte> bytes;
+
+         // tile map headers
+         int nextOffset = tileMapsOffset + 4 + ( Unsafe.SizeOf<GameDataTileMapHeader>() * tileMaps.Length );
+         for ( int i = 0; i < tileMaps.Length; i++ )
+         {
+            tileMaps[i].Header.Offset = nextOffset;
+
+            bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref tileMaps[i].Header, 1 ) );
+            fs.Write( bytes );
+
+            nextOffset += Unsafe.SizeOf<GameDataTileMapInfo>() +
+                          ( tileMaps[i].Tiles.Length * Unsafe.SizeOf<GameDataTile>() ) +
+                          ( tileMaps[i].Portals.Length * Unsafe.SizeOf<GameDataPortalInfo>() ) +
+                          ( tileMaps[i].Npcs.Length * Unsafe.SizeOf<GameDataNpcInfo>() );
+         }
+
+         // tile maps
+         for ( int i = 0; i < tileMaps.Length; i++ )
+         {
+            bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref tileMaps[i].Info, 1 ) );
+            fs.Write( bytes );
+            bytes = MemoryMarshal.AsBytes( tileMaps[i].Tiles.AsSpan() );
+            fs.Write( bytes );
+            bytes = MemoryMarshal.AsBytes( tileMaps[i].Portals.AsSpan() );
+            fs.Write( bytes );
+            bytes = MemoryMarshal.AsBytes( tileMaps[i].Npcs.AsSpan() );
+            fs.Write( bytes );
+         }
+      }
+   }
+}
