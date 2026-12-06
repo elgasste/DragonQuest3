@@ -38,6 +38,7 @@ struct Game_t
    b32 shutdown;
 };
 
+internal void Game_InitFromGameData( Game_t* game );
 internal void Game_Tic( Game_t* game );
 internal void Game_TicEntities( Game_t* game, r32 deltaSec );
 internal void Game_EnterPortal( Game_t* game, TileMapPortal_t* portal );
@@ -50,9 +51,7 @@ size_t Game_GetStructSize( void )
 
 Game_t* Game_Create( MemArena_t* memArena, const char* gameDataFilePath )
 {
-   u32 i;
    Game_t* game;
-   Player_t* player;
 
    game = (Game_t*)MemArena_AllocMem( memArena, sizeof( Game_t ) );
    game->memArena = memArena;
@@ -64,31 +63,7 @@ Game_t* Game_Create( MemArena_t* memArena, const char* gameDataFilePath )
    game->tileTextureSet = TileTextureSet_CreateFromGameData( game->memArena, game->gameData );
    game->activeSpriteTextureSet = ActiveSpriteTextureSet_CreateFromGameData( game->memArena, game->gameData );
 
-   // TODO: temporary, everything from here down will come from the game data file.
-   game->tileMap = TileMap_CreateFromGameData( memArena, game->gameData, game->activeSpriteTextureSet, 1, TileTextureSet_GetTileSize( game->tileTextureSet ) );
-   game->animationChain = AnimationChain_Create( memArena, 32 );
-
-   game->isAM = False;
-   game->daylightFactor = 1.0f; // noon
-
-   game->playerCount = GAME_MAX_PLAYERS;
-   game->players = (Player_t*)MemArena_AllocMem( game->memArena, Player_GetStructSize() * game->playerCount );
-   for ( i = 0; i < game->playerCount; i++ )
-   {
-      player = (Player_t*)( (u8*)game->players + i * Player_GetStructSize() );
-      Player_Init( player,
-                   game->memArena,
-                   game->activeSpriteTextureSet,
-                   (Vector2i32_t){ 12 * WORLD_UNITS_PER_PIXEL, 12 * WORLD_UNITS_PER_PIXEL },
-                   (Vector2i32_t){ -2, -4 } );
-      ActiveSprite_SetTextureIndex( Entity_GetSprite( Player_GetEntity( player ) ), i );
-      TileMap_CenterEntityInTile( game->tileMap, Player_GetEntity( player ), ( TileMap_GetTilesX( game->tileMap ) * 20 ) + 20 );
-      game->playerOrder[i] = i;
-   }
-
-   // TODO: should this come from the game data file? or is it too integral to the game engine?
-   TileMap_SetViewportInUnits( game->tileMap,
-                               (Vector4i32_t){ 0, 0, DISPLAY_WIDTH * WORLD_UNITS_PER_PIXEL, DISPLAY_HEIGHT * WORLD_UNITS_PER_PIXEL } );
+   Game_InitFromGameData( game );
 
    return game;
 }
@@ -262,6 +237,37 @@ void Game_IncrementDaylightFactor( Game_t* game )
    }
 
    Game_UpdateDayFilterIntensity( game );
+}
+
+internal void Game_InitFromGameData( Game_t* game )
+{
+   u32 i;
+   Player_t* player;
+
+   game->tileMap = TileMap_CreateFromGameData( game->memArena, game->gameData, game->activeSpriteTextureSet, 1, TileTextureSet_GetTileSize( game->tileTextureSet ) );
+   game->animationChain = AnimationChain_Create( game->memArena, MAX_ANIMATIONS );
+
+   game->isAM = False;
+   game->daylightFactor = 1.0f; // noon
+
+   game->playerCount = GAME_MAX_PLAYERS;
+   game->players = (Player_t*)MemArena_AllocMem( game->memArena, Player_GetStructSize() * game->playerCount );
+
+   for ( i = 0; i < game->playerCount; i++ )
+   {
+      player = (Player_t*)( (u8*)game->players + i * Player_GetStructSize() );
+      Player_Init( player,
+                   game->memArena,
+                   game->activeSpriteTextureSet,
+                   (Vector2i32_t){ 12 * WORLD_UNITS_PER_PIXEL, 12 * WORLD_UNITS_PER_PIXEL },
+                   (Vector2i32_t){ -2, -4 } );
+      ActiveSprite_SetTextureIndex( Entity_GetSprite( Player_GetEntity( player ) ), i );
+      TileMap_CenterEntityInTile( game->tileMap, Player_GetEntity( player ), ( TileMap_GetTilesX( game->tileMap ) * 20 ) + 20 );
+      game->playerOrder[i] = i;
+   }
+
+   TileMap_SetViewportInUnits( game->tileMap,
+                               (Vector4i32_t){ 0, 0, DISPLAY_WIDTH * WORLD_UNITS_PER_PIXEL, DISPLAY_HEIGHT * WORLD_UNITS_PER_PIXEL } );
 }
 
 internal void Game_Tic( Game_t* game )

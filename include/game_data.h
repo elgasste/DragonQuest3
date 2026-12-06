@@ -88,6 +88,24 @@ GameDataTileMapHeaderSet_t;
 END_PACKED_STRUCT
 
 PACKED_STRUCT
+typedef struct GameDataStartupInfo_t
+{
+   u32 playerCount;
+   i32 playerSpriteSizeX;
+   i32 playerSpriteSizeY;
+   i32 playerSpriteOffsetX;
+   i32 playerSpriteOffsetY;
+
+   u32 startTileMapId;
+   u32 startTileMapTileIndex;
+   Direction_t startTileMapDirection;
+   b32 isAM;
+   r32 daylightFactor;
+}
+GameDataStartupInfo_t;
+END_PACKED_STRUCT
+
+PACKED_STRUCT
 typedef struct GameDataTileMapInfo_t
 {
    u32 id;
