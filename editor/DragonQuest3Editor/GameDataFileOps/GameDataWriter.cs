@@ -39,8 +39,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          // Make sure these coincide with the order we write the file offsets in UpdateFileOffsets().
          WriteTileTextureSet( fs, ref gameData.TileTextureSet );
          WriteActiveSpriteTextureSet( fs, ref gameData.ActiveSpriteTextureSet );
-
-         // TODO: tile maps
+         WriteTileMaps( fs, ref gameData.TileMaps, gameData.Header.FileOffsets.TileMaps );
       }
 
       private static void WriteTileTextureSet( FileStream fs, ref GameDataTileTextureSet tileTextureSet )
@@ -57,6 +56,43 @@ namespace DragonQuest3Editor.GameDataFileOps
          fs.Write( bytes );
          bytes = MemoryMarshal.AsBytes( activeSpriteTextureSet.Pixels.AsSpan() );
          fs.Write( bytes );
+      }
+
+      private static void WriteTileMaps( FileStream fs, ref GameDataTileMap[] tileMaps, int tileMapsOffset )
+      {
+         // tile map count
+         byte[] tileMapCountBytes = BitConverter.GetBytes( tileMaps.Length );
+         fs.Write( tileMapCountBytes );
+
+         ReadOnlySpan<byte> bytes;
+
+         // tile map headers
+         int nextOffset = tileMapsOffset + 4 + ( Unsafe.SizeOf<GameDataTileMapHeader>() * tileMaps.Length );
+         for ( int i = 0; i < tileMaps.Length; i++ )
+         {
+            tileMaps[i].Header.Offset = nextOffset;
+
+            bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref tileMaps[i].Header, 1 ) );
+            fs.Write( bytes );
+
+            nextOffset += Unsafe.SizeOf<GameDataTileMapInfo>() +
+                          ( tileMaps[i].Tiles.Length * Unsafe.SizeOf<GameDataTile>() ) +
+                          ( tileMaps[i].Portals.Length * Unsafe.SizeOf<GameDataPortalInfo>() ) +
+                          ( tileMaps[i].Npcs.Length * Unsafe.SizeOf<GameDataNpcInfo>() );
+         }
+
+         // tile maps
+         for ( int i = 0; i < tileMaps.Length; i++ )
+         {
+            bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref tileMaps[i].Info, 1 ) );
+            fs.Write( bytes );
+            bytes = MemoryMarshal.AsBytes( tileMaps[i].Tiles.AsSpan() );
+            fs.Write( bytes );
+            bytes = MemoryMarshal.AsBytes( tileMaps[i].Portals.AsSpan() );
+            fs.Write( bytes );
+            bytes = MemoryMarshal.AsBytes( tileMaps[i].Npcs.AsSpan() );
+            fs.Write( bytes );
+         }
       }
    }
 }
