@@ -311,6 +311,10 @@ namespace DragonQuest3Editor.GameDataFileOps
                {
                   throw new InvalidDataException( $"Game data file contains a portal in tile map {tileMap.Header.Id} that points to a non-existent target tile map {portal.DestinationTileMapId}" );
                }
+               if ( portal.SourceTileIndex >= tileMap.Info.TilesX * tileMap.Info.TilesY )
+               {
+                  throw new InvalidDataException( $"Game data file contains a portal in tile map {tileMap.Header.Id} that points to an invalid source tile index {portal.DestinationTileIndex} in tile map {portal.DestinationTileMapId}" );
+               }
                if ( portal.DestinationTileIndex >= gameData.TileMaps.First( tm => tm.Info.Id == portal.DestinationTileMapId ).Info.TilesX * gameData.TileMaps.First( tm => tm.Info.Id == portal.DestinationTileMapId ).Info.TilesY )
                {
                   throw new InvalidDataException( $"Game data file contains a portal in tile map {tileMap.Header.Id} that points to an invalid target tile index {portal.DestinationTileIndex} in tile map {portal.DestinationTileMapId}" );

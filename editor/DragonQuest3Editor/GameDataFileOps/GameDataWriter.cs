@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Windows;
 
 namespace DragonQuest3Editor.GameDataFileOps
 {
@@ -8,6 +9,12 @@ namespace DragonQuest3Editor.GameDataFileOps
    {
       public static void WriteToFile( ref GameData gameData, string filePath )
       {
+         if ( gameData.TileMaps.Length == 0 )
+         {
+            MessageBox.Show( "You must have at least one tile map.", "No tile maps found", MessageBoxButton.OK, MessageBoxImage.Error );
+            return;
+         }
+
          UpdateFileOffsets( ref gameData );
 
          using FileStream fs = new( filePath, FileMode.Create, FileAccess.Write );

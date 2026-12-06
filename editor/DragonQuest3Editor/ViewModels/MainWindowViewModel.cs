@@ -12,9 +12,7 @@ namespace DragonQuest3Editor.ViewModels
          try
          {
             GameDataReader gameDataReader = new();
-            // MUFFINS
             _gameData = gameDataReader.ReadFromFile( Constants.GameDataFilePath );
-            //_gameData = gameDataReader.ReadFromFile( Constants.GameDataTestFilePath );
          }
          catch ( Exception e )
          {
@@ -29,15 +27,6 @@ namespace DragonQuest3Editor.ViewModels
             {
                _gameData = GameDataReader.GetDefaultGameData();
             }
-         }
-
-         // TODO: this is purely for testing purposes, it'll go somewhere else later
-         var question = "Try writing the game data to a file?";
-         var response = MessageBox.Show( question, "Write Game Data", MessageBoxButton.YesNo, MessageBoxImage.Question );
-
-         if ( response == MessageBoxResult.Yes )
-         {
-            GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataTestFilePath );
          }
       }
    }
