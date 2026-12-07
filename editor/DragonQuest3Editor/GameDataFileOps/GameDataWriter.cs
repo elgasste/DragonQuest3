@@ -49,7 +49,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          WriteTileTextureSet( fs, gameData.TileTextureSet );
          WriteActiveSpriteTextureSet( fs, ref gameData.ActiveSpriteTextureSet );
          WriteStartupInfo( fs, gameData.StartupInfo );
-         WriteTileMaps( fs, ref gameData.TileMaps, gameData.Header.FileOffsets.TileMaps );
+         WriteTileMaps( fs, ref gameData.TileMaps );
       }
 
       private static void WriteTileTextureSet( FileStream fs, GameDataTileTextureSet tileTextureSet )
@@ -74,7 +74,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          fs.Write( bytes );
       }
 
-      private static void WriteTileMaps( FileStream fs, ref GameDataTileMap[] tileMaps, int tileMapsOffset )
+      private static void WriteTileMaps( FileStream fs, ref GameDataTileMap[] tileMaps )
       {
          // tile map count
          byte[] tileMapCountBytes = BitConverter.GetBytes( tileMaps.Length );

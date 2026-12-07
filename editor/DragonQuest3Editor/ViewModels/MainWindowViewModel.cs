@@ -13,6 +13,9 @@ namespace DragonQuest3Editor.ViewModels
          {
             GameDataReader gameDataReader = new();
             _gameData = gameDataReader.ReadFromFile( Constants.GameDataFilePath );
+
+            // TODO: this is to make sure our read/write system works, get rid of it eventually
+            GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath );
          }
          catch ( Exception e )
          {
