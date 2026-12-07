@@ -31,8 +31,23 @@ namespace DragonQuest3Editor.GameDataFileOps
                {
                   TileTextureSet = 0,
                   ActiveSpriteTextureSet = 0,
+                  StartupInfo = 0,
                   TileMaps = 0
                }
+            },
+
+            StartupInfo = new GameDataStartupInfo
+            {
+               PlayerCount = 1,
+               PlayerSpriteSizeX = Constants.SpriteHitBoxSize,
+               PlayerSpriteSizeY = Constants.SpriteHitBoxSize,
+               PlayerSpriteOffsetX = Constants.SpriteOffsetX,
+               PlayerSpriteOffsetY = Constants.SpriteOffsetY,
+               StartPlayerDirection = (int)Direction.Down,
+               IsAM = 0,
+               DaylightFactor = 1.0f, // noon
+               StartTileMapId = 0,
+               StartTileMapTileIndex = 0
             }
          };
       }
@@ -61,7 +76,9 @@ namespace DragonQuest3Editor.GameDataFileOps
          GameData gameData = new() { Header = ReadFileHeader() };
          ReadTileTextureSet( ref gameData );
          ReadActiveSpriteTextureSet( ref gameData );
+         ReadStartupInfo( ref gameData );
          ReadTileMaps( ref gameData );
+         ValidateStartupInfo( gameData );
 
          return gameData;
       }
@@ -165,6 +182,17 @@ namespace DragonQuest3Editor.GameDataFileOps
 
          gameData.ActiveSpriteTextureSet.Pixels = new uint[pixelCount];
          _fileBytes.AsSpan( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.ActiveSpriteTextureSet.Pixels.AsSpan() ) );
+      }
+
+      private void ReadStartupInfo( ref GameData gameData )
+      {
+         var chunkOffset = gameData.Header.FileOffsets.StartupInfo;
+         if ( chunkOffset + Unsafe.SizeOf<GameDataStartupInfo>() > _fileBytes!.Length )
+         {
+            throw new InvalidDataException( "Game data file is too short to contain valid startup info" );
+         }
+
+         gameData.StartupInfo = MemoryMarshal.Read<GameDataStartupInfo>( _fileBytes.AsSpan( chunkOffset ) );
       }
 
       private void ReadTileMaps( ref GameData gameData )
@@ -320,6 +348,45 @@ namespace DragonQuest3Editor.GameDataFileOps
                   throw new InvalidDataException( $"Game data file contains a portal in tile map {tileMap.Header.Id} that points to an invalid target tile index {portal.DestinationTileIndex} in tile map {portal.DestinationTileMapId}" );
                }
             }
+         }
+      }
+
+      private static void ValidateStartupInfo( GameData gameData )
+      {
+         if ( gameData.StartupInfo.PlayerCount == 0 || gameData.StartupInfo.PlayerCount > Constants.MaxPlayers )
+         {
+            throw new InvalidDataException( $"Game data file contains an invalid player count {gameData.StartupInfo.PlayerCount}, maximum allowed is {Constants.MaxPlayers}" );
+         }
+         if ( gameData.StartupInfo.PlayerSpriteSizeX != Constants.SpriteHitBoxSize || gameData.StartupInfo.PlayerSpriteSizeY != Constants.SpriteHitBoxSize )
+         {
+            throw new InvalidDataException( $"Game data file contains an invalid player sprite size {gameData.StartupInfo.PlayerSpriteSizeX}x{gameData.StartupInfo.PlayerSpriteSizeY}" );
+         }
+         if ( gameData.StartupInfo.PlayerSpriteOffsetX != Constants.SpriteOffsetX || gameData.StartupInfo.PlayerSpriteOffsetY != Constants.SpriteOffsetY )
+         {
+            throw new InvalidDataException( $"Game data file contains an invalid player sprite offset {gameData.StartupInfo.PlayerSpriteOffsetX},{gameData.StartupInfo.PlayerSpriteOffsetY}" );
+         }
+         if ( gameData.StartupInfo.StartPlayerDirection < 0 || gameData.StartupInfo.StartPlayerDirection >= (int)Direction.Count )
+         {
+            throw new InvalidDataException( $"Game data file contains an invalid start player direction {gameData.StartupInfo.StartPlayerDirection}" );
+         }
+         if ( gameData.StartupInfo.IsAM != 0 && gameData.StartupInfo.IsAM != 1 )
+         {
+            throw new InvalidDataException( $"Game data file contains an invalid IsAM value {gameData.StartupInfo.IsAM}" );
+         }
+         if ( gameData.StartupInfo.DaylightFactor < 0.0f || gameData.StartupInfo.DaylightFactor > 1.0f )
+         {
+            throw new InvalidDataException( $"Game data file contains an invalid daylight factor {gameData.StartupInfo.DaylightFactor}" );
+         }
+
+         if ( !gameData.TileMaps.Any( tm => tm.Info.Id == gameData.StartupInfo.StartTileMapId ) )
+         {
+            throw new InvalidDataException( $"Game data file contains a startup tile map id {gameData.StartupInfo.StartTileMapId} that does not exist in the tile maps" );
+         }
+
+         var startTileMap = gameData.TileMaps.First( tm => tm.Info.Id == gameData.StartupInfo.StartTileMapId );
+         if ( gameData.StartupInfo.StartTileMapTileIndex >= startTileMap.Info.TilesX * startTileMap.Info.TilesY )
+         {
+            throw new InvalidDataException( $"Game data file contains a startup tile index {gameData.StartupInfo.StartTileMapTileIndex} that is out of bounds for the tile map {gameData.StartupInfo.StartTileMapId}" );
          }
       }
    }
