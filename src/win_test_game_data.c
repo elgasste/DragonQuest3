@@ -107,6 +107,7 @@ internal b32 WriteTestGameDataActiveSpriteTextureSet( HANDLE hFile, DWORD* fileP
 internal b32 WriteTestGameDataStartupInfo( HANDLE hFile, DWORD* filePos, StartupInfoMock_t startupInfo );
 internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMock_t* tileMaps, u32 tileMapCount );
 
+// TODO: delete this once the Editor can actually create/edit this stuff
 void WriteTestGameDataFile( const char* filePath )
 {
    HANDLE hFile;
