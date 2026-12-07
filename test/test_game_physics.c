@@ -7,6 +7,7 @@
 
 #include "entity.h"
 #include "game.h"
+#include "game_data.h"
 #include "tile_map.h"
 #include "tile_texture_set.h"
 #include "unity.h"
@@ -24,14 +25,14 @@ global Game_t g_game;
 global Entity_t g_entity;
 global Entity_t g_playerEntity2;
 global Player_t g_player;
-global Player_t g_players[GAME_MAX_PLAYERS];
-global ActiveSprite_t g_playerSprites[GAME_MAX_PLAYERS];
+global Player_t g_players[GAME_DATA_MAX_PLAYERS];
+global ActiveSprite_t g_playerSprites[GAME_DATA_MAX_PLAYERS];
 global u32 g_playerCount;
-global u32 g_playerOrder[GAME_MAX_PLAYERS];
-global PlayerMovement_t g_playerMovements[GAME_MAX_PLAYERS][PLAYER_MOVE_HISTORY_SIZE];
-global u32 g_playerMovementIndices[GAME_MAX_PLAYERS];
-global b32 g_playerChainNext[GAME_MAX_PLAYERS];
-global u32 g_playerMoveHistoryCounts[GAME_MAX_PLAYERS];
+global u32 g_playerOrder[GAME_DATA_MAX_PLAYERS];
+global PlayerMovement_t g_playerMovements[GAME_DATA_MAX_PLAYERS][PLAYER_MOVE_HISTORY_SIZE];
+global u32 g_playerMovementIndices[GAME_DATA_MAX_PLAYERS];
+global b32 g_playerChainNext[GAME_DATA_MAX_PLAYERS];
+global u32 g_playerMoveHistoryCounts[GAME_DATA_MAX_PLAYERS];
 global Entity_t g_npcEntity;
 global Entity_t g_npcEntity2;
 global Npc_t g_npc;
@@ -318,7 +319,7 @@ void setUp( void )
 #endif
    g_clockFrameCount = 0;
    g_playerCount = 1;
-   for ( u32 i = 0; i < GAME_MAX_PLAYERS; i++ )
+   for ( u32 i = 0; i < GAME_DATA_MAX_PLAYERS; i++ )
    {
       g_playerOrder[i] = i;
       g_playerMovements[i][0] = (PlayerMovement_t){ { 0, 0 }, Direction_Down };

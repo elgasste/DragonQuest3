@@ -2,6 +2,7 @@
 
 #include "display.h"
 #include "game.h"
+#include "game_data.h"
 #include "mocks/mock_animation.h"
 #include "mocks/mock_entity.h"
 #include "mocks/mock_npc.h"
@@ -106,7 +107,7 @@ static DisplayDrawRectCall_t g_displayDrawRectCall;
 static DisplayDrawBufferCall_t g_displayDrawBufferCall;
 static PlatformRenderDisplayBufferCall_t g_platformRenderDisplayBufferCall;
 static DisplayApplyFadeCall_t g_displayApplyFadeCall;
-static u32 g_playerOrder[GAME_MAX_PLAYERS];
+static u32 g_playerOrder[GAME_DATA_MAX_PLAYERS];
 
 void setUp( void )
 {

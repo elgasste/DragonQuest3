@@ -7,6 +7,7 @@ namespace DragonQuest3Editor.GameDataFileOps
    {
       public int TileTextureSet;
       public int ActiveSpriteTextureSet;
+      public int StartupInfo;
       public int TileMaps;
    }
 }

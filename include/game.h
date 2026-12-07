@@ -7,8 +7,6 @@
 // 4 MB
 #define GAME_MEMORY_SIZE   ( 1024 * 1024 * 4 )
 
-#define GAME_MAX_PLAYERS   4
-
 #define DAY_FACTOR_TOTAL_SECONDS                29.00f
 #define DAY_FACTOR_LOW_CUTOFF                   0.15f
 #define DAY_FACTOR_HIGH_CUTOFF                  0.85f

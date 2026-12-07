@@ -42,6 +42,22 @@ typedef struct ActiveSpriteTextureSetMock_t
 }
 ActiveSpriteTextureSetMock_t;
 
+typedef struct StartupInfoMock_t
+{
+   u32 playerCount;
+   i32 playerSpriteSizeX;
+   i32 playerSpriteSizeY;
+   i32 playerSpriteOffsetX;
+   i32 playerSpriteOffsetY;
+
+   u32 startTileMapId;
+   u32 startTileMapTileIndex;
+   Direction_t startPlayerDirection;
+   b32 isAM;
+   r32 daylightFactor;
+}
+StartupInfoMock_t;
+
 typedef struct TileMock_t
 {
    u32 textureIndex;
@@ -83,10 +99,12 @@ TileMapMock_t;
 
 internal TileTextureSetMock_t* CreateTestTileTextureSet( void );
 internal ActiveSpriteTextureSetMock_t* CreateTestActiveSpriteTextureSet( void );
+internal StartupInfoMock_t CreateTestStartupInfo( void );
 internal TileMapMock_t* CreateTestTileMaps( u32* tileMapCount );
 internal b32 WriteTestGameDataHeader( HANDLE hFile, DWORD* filePos, TileTextureSetMock_t* textureSet, ActiveSpriteTextureSetMock_t* activeSpriteTextureSet );
 internal b32 WriteTestGameDataTileTextureSet( HANDLE hFile, DWORD* filePos, TileTextureSetMock_t* textureSet );
 internal b32 WriteTestGameDataActiveSpriteTextureSet( HANDLE hFile, DWORD* filePos, ActiveSpriteTextureSetMock_t* textureSet );
+internal b32 WriteTestGameDataStartupInfo( HANDLE hFile, DWORD* filePos, StartupInfoMock_t startupInfo );
 internal b32 WriteTestGameDataTileMaps( HANDLE hFile, DWORD* filePos, TileMapMock_t* tileMaps, u32 tileMapCount );
 
 void WriteTestGameDataFile( const char* filePath )
@@ -124,6 +142,10 @@ void WriteTestGameDataFile( const char* filePath )
    if ( !WriteTestGameDataActiveSpriteTextureSet( hFile, &filePos, activeSpriteTextureSet ) )
    {
       Platform_FatalError( "failed to write test game data file active sprite texture set." );
+   }
+   if ( !WriteTestGameDataStartupInfo( hFile, &filePos, CreateTestStartupInfo() ) )
+   {
+      Platform_FatalError( "failed to write test game data file startup info." );
    }
    if ( !WriteTestGameDataTileMaps( hFile, &filePos, tileMaps, tileMapCount ) )
    {
@@ -368,6 +390,24 @@ internal ActiveSpriteTextureSetMock_t* CreateTestActiveSpriteTextureSet( void )
    }
 
    return textureSet;
+}
+
+internal StartupInfoMock_t CreateTestStartupInfo( void )
+{
+   StartupInfoMock_t startupInfo;
+
+   startupInfo.playerCount = 4;
+   startupInfo.playerSpriteSizeX = 12;
+   startupInfo.playerSpriteSizeY = 12;
+   startupInfo.playerSpriteOffsetX = -2;
+   startupInfo.playerSpriteOffsetY = -4;
+   startupInfo.startTileMapId = 1;
+   startupInfo.startTileMapTileIndex = ( 256 * 20 ) + 20; // should be 256x256 tiles
+   startupInfo.startPlayerDirection = Direction_Right;
+   startupInfo.isAM = False;
+   startupInfo.daylightFactor = 1.0f; // noon
+
+   return startupInfo;
 }
 
 internal TileMapMock_t* CreateTestTileMaps( u32* tileMapCount )
@@ -669,7 +709,8 @@ internal b32 WriteTestGameDataHeader( HANDLE hFile, DWORD* filePos, TileTextureS
 
    offsets.tileTextureSet = 4 + sizeof( GameDataVersion_t ) + sizeof( GameDataFileOffsets_t );
    offsets.activeSpriteTextureSet = offsets.tileTextureSet + sizeof( TileTextureSetInfoMock_t ) + ( tileTextureSet->info.count * tileTextureSet->info.tileSize * tileTextureSet->info.tileSize * sizeof( u32 ) );
-   offsets.tileMaps = offsets.activeSpriteTextureSet + sizeof( ActiveSpriteTextureSetInfoMock_t ) + ( activeSpriteTextureSet->info.count * activeSpriteTextureSet->info.frameSize * activeSpriteTextureSet->info.frameSize * activeSpriteTextureSet->info.frameCount * Direction_Count * sizeof( u32 ) );
+   offsets.startupInfo = offsets.activeSpriteTextureSet + sizeof( ActiveSpriteTextureSetInfoMock_t ) + ( activeSpriteTextureSet->info.count * activeSpriteTextureSet->info.frameSize * activeSpriteTextureSet->info.frameSize * activeSpriteTextureSet->info.frameCount * Direction_Count * sizeof( u32 ) );
+   offsets.tileMaps = offsets.startupInfo + sizeof( StartupInfoMock_t );
    result = WriteFile( hFile, &offsets, sizeof( GameDataFileOffsets_t ), &bytesWritten, NULL );
    *filePos += bytesWritten;
 
@@ -790,6 +831,32 @@ internal b32 WriteTestGameDataActiveSpriteTextureSet( HANDLE hFile, DWORD* fileP
             return False;
          }
       }
+   }
+
+   return True;
+}
+
+internal b32 WriteTestGameDataStartupInfo( HANDLE hFile, DWORD* filePos, StartupInfoMock_t startupInfo )
+{
+   DWORD bytesWritten;
+   BOOL result;
+   char msg[STRING_SIZE_DEFAULT];
+
+   bytesWritten = 0;
+   result = WriteFile( hFile, &startupInfo, sizeof( StartupInfoMock_t ), &bytesWritten, NULL );
+   *filePos += bytesWritten;
+
+   if ( !result )
+   {
+      snprintf( msg, STRING_SIZE_DEFAULT, "failed to write test game data file startup info: %lu", GetLastError() );
+      Platform_FatalError( msg );
+      return False;
+   }
+   else if ( bytesWritten != sizeof( StartupInfoMock_t ) )
+   {
+      snprintf( msg, STRING_SIZE_DEFAULT, "failed to write test game data file startup info: wrote %lu of %lu bytes", bytesWritten, sizeof( StartupInfoMock_t ) );
+      Platform_FatalError( msg );
+      return False;
    }
 
    return True;

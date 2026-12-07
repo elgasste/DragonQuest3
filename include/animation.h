@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+#define MAX_ANIMATIONS 32
+
 typedef struct MemArena_t MemArena_t;
 
 typedef enum AnimationType_t

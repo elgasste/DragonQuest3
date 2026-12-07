@@ -8,7 +8,7 @@ namespace DragonQuest3Editor.GameDataFileOps
       public GameDataHeader Header;
       public GameDataTileTextureSet TileTextureSet;
       public GameDataActiveSpriteTextureSet ActiveSpriteTextureSet;
-
+      public GameDataStartupInfo StartupInfo;
       public GameDataTileMap[] TileMaps;
    }
 }

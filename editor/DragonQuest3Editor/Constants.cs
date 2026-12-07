@@ -1,4 +1,6 @@
-﻿namespace DragonQuest3Editor
+﻿using DragonQuest3Editor.Enums;
+
+namespace DragonQuest3Editor
 {
    public static class Constants
    {
@@ -16,5 +18,11 @@
 
       public const uint TileSize = 16;
       public const uint SpriteFrameSize = 16;
+
+      public const uint MaxPlayers = 4;
+
+      public const int SpriteHitBoxSize = 12;
+      public const int SpriteOffsetX = -2;
+      public const int SpriteOffsetY = -4;
    }
 }
