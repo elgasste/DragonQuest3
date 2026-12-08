@@ -51,15 +51,6 @@ void Platform_Log( const char* msg )
    CloseHandle( hFile );
 }
 
-void Platform_FatalError( const char* msg )
-{
-   char err[STRING_SIZE_DEFAULT];
-   snprintf( err, STRING_SIZE_DEFAULT, "Fatal error: %s", msg );
-   Platform_Log( err );
-   MessageBoxA( 0, err, "Error", MB_OK | MB_ICONERROR );
-   exit( 1 );
-}
-
 u64 Platform_GetMicros( void )
 {
    LARGE_INTEGER ticks;
