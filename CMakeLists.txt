@@ -46,8 +46,8 @@ add_custom_command(TARGET DragonQuest3 POST_BUILD
    COMMAND ${CMAKE_COMMAND} -E make_directory
       "$<TARGET_FILE_DIR:DragonQuest3>"
    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-      "${CMAKE_CURRENT_SOURCE_DIR}/assets/data.dw3d"
-      "$<TARGET_FILE_DIR:DragonQuest3>/data.dw3d"
+      "${CMAKE_CURRENT_SOURCE_DIR}/assets/dw3.dw3d"
+      "$<TARGET_FILE_DIR:DragonQuest3>/dw3.dw3d"
    VERBATIM)
 
 target_include_directories(DragonQuest3 PRIVATE include)

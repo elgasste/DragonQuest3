@@ -671,7 +671,7 @@ internal b32 WriteTestGameDataHeader( HANDLE hFile, DWORD* filePos, TileTextureS
    char msg[STRING_SIZE_DEFAULT];
 
    bytesWritten = 0;
-   result = WriteFile( hFile, "DW3D", 4, &bytesWritten, NULL );
+   result = WriteFile( hFile, GAME_DATA_MAGIC, 4, &bytesWritten, NULL );
    *filePos += bytesWritten;
 
    if ( !result )

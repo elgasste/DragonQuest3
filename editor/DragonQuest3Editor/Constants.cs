@@ -8,7 +8,7 @@ namespace DragonQuest3Editor
 
       public const string GameDataMagicNumber = "DW3D";
       public const string GameDataFileExtension = ".dw3d";
-      public const string GameDataFileName = "data" + GameDataFileExtension;
+      public const string GameDataFileName = "dw3" + GameDataFileExtension;
       public const string GameAssetsFolder = RepoBaseFolder + "assets\\";
       public const string GameDataFilePath = GameAssetsFolder + GameDataFileName;
 
