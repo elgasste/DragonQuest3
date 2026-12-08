@@ -38,6 +38,10 @@ int CALLBACK WinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
    snprintf( gameDataPath, MAX_PATH, "%s\\%s", g_winGlobals.exeDir, GAME_DATA_FILENAME );
    snprintf( g_winGlobals.debugConfigPath, MAX_PATH, "%s\\%s", g_winGlobals.exeDir, WIN_CONFIG_FILENAME );
 
+#if !defined( WIN_DEBUG )
+   DeleteFileA( g_winGlobals.logFilePath );
+#endif // !defined( WIN_DEBUG )
+
    Platform_Log( "----------------- LAUNCH -----------------" );
 
    g_winGlobals.memArena = MemArena_Create( GAME_MEMORY_SIZE );
