@@ -648,6 +648,6 @@ internal void ResizeScreen( b32 increase )
          g_winGlobals.movingDiagnosticsWindow = False;
       }
 
-      SaveWinDebugConfig();
+      SaveWinConfig();
    }
 }

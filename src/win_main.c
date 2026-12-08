@@ -36,7 +36,7 @@ int CALLBACK WinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
    SetExeDir();
    snprintf( g_winGlobals.logFilePath, MAX_PATH, "%s\\%s", g_winGlobals.exeDir, LOG_FILENAME );
    snprintf( gameDataPath, MAX_PATH, "%s\\%s", g_winGlobals.exeDir, GAME_DATA_FILENAME );
-   snprintf( g_winGlobals.debugConfigPath, MAX_PATH, "%s\\%s", g_winGlobals.exeDir, WIN_DEBUG_CONFIG_FILENAME );
+   snprintf( g_winGlobals.debugConfigPath, MAX_PATH, "%s\\%s", g_winGlobals.exeDir, WIN_CONFIG_FILENAME );
 
    Platform_Log( "----------------- LAUNCH -----------------" );
 
@@ -118,7 +118,7 @@ int CALLBACK WinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
 
    Game_Run( g_winGlobals.game );
 
-   SaveWinDebugConfig();
+   SaveWinConfig();
    
    Game_Free( g_winGlobals.game, g_winGlobals.memArena );
    MemArena_FreeMem( g_winGlobals.memArena, g_winGlobals.buttonMap );
@@ -184,12 +184,14 @@ void MemArena_DumpStats( MemArena_t* memArena )
    Platform_Log( msg );
 }
 
-void SaveWinDebugConfig()
+void SaveWinConfig()
 {
    char value[STRING_SIZE_DEFAULT];
 
+#if defined( WIN_DEBUG )
    snprintf( value, STRING_SIZE_DEFAULT, "%u", g_winDebugFlags.showDiagnostics );
    WritePrivateProfileStringA( "Windows", "ShowDiagnostics", value, g_winGlobals.debugConfigPath );
+#endif // WIN_DEBUG
 
    snprintf( value, STRING_SIZE_DEFAULT, "%.1f", g_winGlobals.graphicsScale );
    WritePrivateProfileStringA( "Windows", "GraphicsScale", value, g_winGlobals.debugConfigPath );
@@ -385,7 +387,7 @@ void ToggleDiagnosticsWindow( void )
    RECT mainWindowRect;
 
    TOGGLE_BOOL( g_winDebugFlags.showDiagnostics );
-   SaveWinDebugConfig();
+   SaveWinConfig();
    if ( g_winDebugFlags.showDiagnostics )
    {
       if ( GetWindowRect( g_winGlobals.hWndMain, &mainWindowRect ) )
