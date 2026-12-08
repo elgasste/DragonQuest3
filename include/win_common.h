@@ -51,6 +51,7 @@ b32 CreateDiagnosticsWindow( HINSTANCE hInstance );
 void SetDiagnosticsStatus( const char* msg );
 
 // win_main.c
+void ResizeScreen( b32 increase );
 void MemArena_DumpStats( MemArena_t* memArena );
 void SaveWinConfig();
 void ToggleDiagnosticsWindow( void );

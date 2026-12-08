@@ -145,6 +145,54 @@ int CALLBACK WinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
    return 0;
 }
 
+void ResizeScreen( b32 increase )
+{
+   b32 changed;
+   RECT mainWindowRect;
+   int newWidth, newHeight;
+
+   changed = False;
+   if ( increase && g_winGlobals.graphicsScale < MAX_GRAPHICS_SCALE )
+   {
+      g_winGlobals.graphicsScale += GRAPHICS_SCALE_STEP;
+      changed = True;
+   }
+   else if ( !increase && g_winGlobals.graphicsScale > MIN_GRAPHICS_SCALE )
+   {
+      g_winGlobals.graphicsScale -= GRAPHICS_SCALE_STEP;
+      changed = True;
+   }
+
+   if ( changed )
+   {
+      g_winGlobals.anchorDiagnosticsWindow = True;
+      newWidth = (int)( DISPLAY_WIDTH * g_winGlobals.graphicsScale ) + g_winGlobals.clientPaddingRight;
+      newHeight = (int)( DISPLAY_HEIGHT * g_winGlobals.graphicsScale ) + g_winGlobals.clientPaddingTop;
+
+      SetWindowPos( g_winGlobals.hWndMain,
+                    NULL, // No change in Z-order
+                    0, 0, // No change in position
+                    newWidth, 
+                    newHeight,
+                    SWP_NOMOVE | SWP_NOZORDER );
+
+      if ( GetWindowRect( g_winGlobals.hWndMain, &mainWindowRect ) )
+      {
+         g_winGlobals.movingDiagnosticsWindow = True;
+         SetWindowPos( g_winGlobals.hWndDiagnostics,
+                       HWND_TOP,
+                       mainWindowRect.left + newWidth + 16,
+                       mainWindowRect.top,
+                       0,
+                       0,
+                       SWP_NOSIZE | SWP_NOACTIVATE );
+         g_winGlobals.movingDiagnosticsWindow = False;
+      }
+
+      SaveWinConfig();
+   }
+}
+
 void MemArena_DumpStats( MemArena_t* memArena )
 {
    MemArenaStats_t stats;
@@ -454,6 +502,14 @@ internal void HandleKeyboardInput( u32 keyCode, LPARAM flags )
             if ( GetKeyState( 0x4D ) & 0x8000 ) // "M" key: dump memory stats to the log file
             {
                MemArena_DumpStats( g_winGlobals.memArena );
+            }
+            else if ( GetKeyState( VK_OEM_PLUS ) & 0x8000 || GetKeyState( VK_ADD ) & 0x8000 ) // "+" key: increase graphics scale
+            {
+               ResizeScreen( True );
+            }
+            else if ( GetKeyState( VK_OEM_MINUS ) & 0x8000 || GetKeyState( VK_SUBTRACT ) & 0x8000 ) // "-" key: decrease graphics scale
+            {
+               ResizeScreen( False );
             }
          }
       }
