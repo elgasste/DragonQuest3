@@ -38,9 +38,9 @@ int CALLBACK WinMain( _In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance
    snprintf( gameDataPath, MAX_PATH, "%s\\%s", g_winGlobals.exeDir, GAME_DATA_FILENAME );
    snprintf( g_winGlobals.debugConfigPath, MAX_PATH, "%s\\%s", g_winGlobals.exeDir, WIN_CONFIG_FILENAME );
 
-#if !defined( WIN_DEBUG )
+#if !defined( DW3_DEBUG )
    DeleteFileA( g_winGlobals.logFilePath );
-#endif // !defined( WIN_DEBUG )
+#endif // !defined( DW3_DEBUG )
 
    Platform_Log( "----------------- LAUNCH -----------------" );
 
@@ -240,10 +240,10 @@ void SaveWinConfig()
 {
    char value[STRING_SIZE_DEFAULT];
 
-#if defined( WIN_DEBUG )
+#if defined( DW3_DEBUG )
    snprintf( value, STRING_SIZE_DEFAULT, "%u", g_winDebugFlags.showDiagnostics );
    WritePrivateProfileStringA( "Windows", "ShowDiagnostics", value, g_winGlobals.debugConfigPath );
-#endif // WIN_DEBUG
+#endif // DW3_DEBUG
 
    snprintf( value, STRING_SIZE_DEFAULT, "%.1f", g_winGlobals.graphicsScale );
    WritePrivateProfileStringA( "Windows", "GraphicsScale", value, g_winGlobals.debugConfigPath );
@@ -274,16 +274,16 @@ internal void LoadWinDebugConfig( const char* filePath )
 {
    char scaleText[STRING_SIZE_DEFAULT];
    r32 scale;
-#if defined( WIN_DEBUG )
+#if defined( DW3_DEBUG )
    int savedDiagnostics;
-#endif // WIN_DEBUG
+#endif // DW3_DEBUG
 
-#if defined( WIN_DEBUG )
+#if defined( DW3_DEBUG )
    savedDiagnostics = GetPrivateProfileIntA( "Windows", "ShowDiagnostics", g_winDebugFlags.showDiagnostics, filePath );
    g_winDebugFlags.showDiagnostics = savedDiagnostics == 1 ? True : False;
 #else
    g_winDebugFlags.showDiagnostics = False;
-#endif // WIN_DEBUG
+#endif // DW3_DEBUG
 
 
    GetPrivateProfileStringA( "Windows", "GraphicsScale", "", scaleText, sizeof( scaleText ), filePath );
@@ -538,7 +538,7 @@ internal void HandleKeyboardInput( u32 keyCode, LPARAM flags )
             }
          }
 
-#if defined( WIN_DEBUG )
+#if defined( DW3_DEBUG )
          switch ( keyCode )
          {
             case '1':
@@ -560,7 +560,7 @@ internal void HandleKeyboardInput( u32 keyCode, LPARAM flags )
                ToggleDiagnosticsWindow();
                break;
          }
-#endif // WIN_DEBUG
+#endif // DW3_DEBUG
       }
       else
       {
