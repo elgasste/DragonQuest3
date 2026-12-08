@@ -14,7 +14,7 @@
 #define CLOCK_FPS_STEP              30
 
 #define LOG_FILENAME                "dw3.log"
-#define GAME_DATA_FILENAME          "data.dw3d"
+#define GAME_DATA_FILENAME          "dw3.dw3d"
 #define WIN_DEBUG_CONFIG_FILENAME   "win_debug.cfg"
 
 typedef struct MemArena_t MemArena_t;
