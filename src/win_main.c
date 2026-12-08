@@ -274,10 +274,17 @@ internal void LoadWinDebugConfig( const char* filePath )
 {
    char scaleText[STRING_SIZE_DEFAULT];
    r32 scale;
+#if defined( WIN_DEBUG )
    int savedDiagnostics;
+#endif // WIN_DEBUG
 
+#if defined( WIN_DEBUG )
    savedDiagnostics = GetPrivateProfileIntA( "Windows", "ShowDiagnostics", g_winDebugFlags.showDiagnostics, filePath );
    g_winDebugFlags.showDiagnostics = savedDiagnostics == 1 ? True : False;
+#else
+   g_winDebugFlags.showDiagnostics = False;
+#endif // WIN_DEBUG
+
 
    GetPrivateProfileStringA( "Windows", "GraphicsScale", "", scaleText, sizeof( scaleText ), filePath );
    if ( sscanf_s( scaleText, "%f", &scale ) == 1 )
