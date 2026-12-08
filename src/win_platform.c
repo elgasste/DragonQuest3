@@ -110,7 +110,6 @@ u8* Platform_LoadFileToMemory( const char* filePath, MemArena_t* memArena, u32* 
    {
       snprintf( msg, STRING_SIZE_DEFAULT, "could not open file: %lu\n", GetLastError() );
       Platform_FatalError( msg );
-      return 0;
    }
 
    if ( !GetFileSizeEx( hFile, &fileSize ) )
@@ -118,7 +117,6 @@ u8* Platform_LoadFileToMemory( const char* filePath, MemArena_t* memArena, u32* 
       snprintf( msg, STRING_SIZE_DEFAULT, "could not get file size: %lu\n", GetLastError() );
       CloseHandle( hFile );
       Platform_FatalError( msg );
-      return 0;
    }
 
    buffer = (u8*)MemArena_AllocMem( memArena, (u32)( fileSize.QuadPart ) );
@@ -129,7 +127,6 @@ u8* Platform_LoadFileToMemory( const char* filePath, MemArena_t* memArena, u32* 
       CloseHandle( hFile );
       MemArena_FreeMem( memArena, buffer );
       Platform_FatalError( msg );
-      return 0;
    }
 
    CloseHandle( hFile );
@@ -139,7 +136,6 @@ u8* Platform_LoadFileToMemory( const char* filePath, MemArena_t* memArena, u32* 
       snprintf( msg, STRING_SIZE_DEFAULT, "could not read file: read %lu of %llu bytes\n", bytesReadFromFile, fileSize.QuadPart );
       MemArena_FreeMem( memArena, buffer );
       Platform_FatalError( msg );
-      return 0;
    }
 
    if ( bytesRead )
