@@ -469,6 +469,7 @@ internal void HandleKeyboardInput( u32 keyCode, LPARAM flags )
             }
          }
 
+#if defined( WIN_DEBUG )
          switch ( keyCode )
          {
             case '1':
@@ -490,6 +491,7 @@ internal void HandleKeyboardInput( u32 keyCode, LPARAM flags )
                ToggleDiagnosticsWindow();
                break;
          }
+#endif // WIN_DEBUG
       }
       else
       {
