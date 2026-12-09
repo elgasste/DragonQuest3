@@ -51,15 +51,6 @@ void Platform_Log( const char* msg )
    CloseHandle( hFile );
 }
 
-void Platform_FatalError( const char* msg )
-{
-   char err[STRING_SIZE_DEFAULT];
-   snprintf( err, STRING_SIZE_DEFAULT, "Fatal error: %s", msg );
-   Platform_Log( err );
-   MessageBoxA( 0, err, "Error", MB_OK | MB_ICONERROR );
-   exit( 1 );
-}
-
 u64 Platform_GetMicros( void )
 {
    LARGE_INTEGER ticks;
@@ -110,7 +101,6 @@ u8* Platform_LoadFileToMemory( const char* filePath, MemArena_t* memArena, u32* 
    {
       snprintf( msg, STRING_SIZE_DEFAULT, "could not open file: %lu\n", GetLastError() );
       Platform_FatalError( msg );
-      return 0;
    }
 
    if ( !GetFileSizeEx( hFile, &fileSize ) )
@@ -118,7 +108,6 @@ u8* Platform_LoadFileToMemory( const char* filePath, MemArena_t* memArena, u32* 
       snprintf( msg, STRING_SIZE_DEFAULT, "could not get file size: %lu\n", GetLastError() );
       CloseHandle( hFile );
       Platform_FatalError( msg );
-      return 0;
    }
 
    buffer = (u8*)MemArena_AllocMem( memArena, (u32)( fileSize.QuadPart ) );
@@ -129,7 +118,6 @@ u8* Platform_LoadFileToMemory( const char* filePath, MemArena_t* memArena, u32* 
       CloseHandle( hFile );
       MemArena_FreeMem( memArena, buffer );
       Platform_FatalError( msg );
-      return 0;
    }
 
    CloseHandle( hFile );
@@ -139,7 +127,6 @@ u8* Platform_LoadFileToMemory( const char* filePath, MemArena_t* memArena, u32* 
       snprintf( msg, STRING_SIZE_DEFAULT, "could not read file: read %lu of %llu bytes\n", bytesReadFromFile, fileSize.QuadPart );
       MemArena_FreeMem( memArena, buffer );
       Platform_FatalError( msg );
-      return 0;
    }
 
    if ( bytesRead )

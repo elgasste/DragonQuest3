@@ -40,7 +40,6 @@ internal WinDiagnosticsStatus_t g_diagStatus = { 0 };
 
 internal LRESULT CALLBACK DiagnosticsWindowProc( _In_ HWND hWnd, _In_ UINT uMsg, _In_ WPARAM wParam, _In_ LPARAM lParam );
 internal void UpdateDiagnosticsText( HWND hWnd );
-internal void ResizeScreen( b32 increase );
 
 b32 CreateDiagnosticsWindow( HINSTANCE hInstance )
 {
@@ -602,52 +601,4 @@ internal void UpdateDiagnosticsText( HWND hWnd )
    DeleteObject( bmMem );
    DeleteDC( dcMem );
    EndPaint( hWnd, &ps );
-}
-
-internal void ResizeScreen( b32 increase )
-{
-   b32 changed;
-   RECT mainWindowRect;
-   int newWidth, newHeight;
-
-   changed = False;
-   if ( increase && g_winGlobals.graphicsScale < MAX_GRAPHICS_SCALE )
-   {
-      g_winGlobals.graphicsScale += GRAPHICS_SCALE_STEP;
-      changed = True;
-   }
-   else if ( !increase && g_winGlobals.graphicsScale > MIN_GRAPHICS_SCALE )
-   {
-      g_winGlobals.graphicsScale -= GRAPHICS_SCALE_STEP;
-      changed = True;
-   }
-
-   if ( changed )
-   {
-      g_winGlobals.anchorDiagnosticsWindow = True;
-      newWidth = (int)( DISPLAY_WIDTH * g_winGlobals.graphicsScale ) + g_winGlobals.clientPaddingRight;
-      newHeight = (int)( DISPLAY_HEIGHT * g_winGlobals.graphicsScale ) + g_winGlobals.clientPaddingTop;
-
-      SetWindowPos( g_winGlobals.hWndMain,
-                    NULL, // No change in Z-order
-                    0, 0, // No change in position
-                    newWidth, 
-                    newHeight,
-                    SWP_NOMOVE | SWP_NOZORDER );
-
-      if ( GetWindowRect( g_winGlobals.hWndMain, &mainWindowRect ) )
-      {
-         g_winGlobals.movingDiagnosticsWindow = True;
-         SetWindowPos( g_winGlobals.hWndDiagnostics,
-                       HWND_TOP,
-                       mainWindowRect.left + newWidth + 16,
-                       mainWindowRect.top,
-                       0,
-                       0,
-                       SWP_NOSIZE | SWP_NOACTIVATE );
-         g_winGlobals.movingDiagnosticsWindow = False;
-      }
-
-      SaveWinDebugConfig();
-   }
 }

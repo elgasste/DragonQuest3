@@ -15,7 +15,7 @@
 
 #define LOG_FILENAME                "dw3.log"
 #define GAME_DATA_FILENAME          "dw3.dw3d"
-#define WIN_DEBUG_CONFIG_FILENAME   "win_debug.cfg"
+#define WIN_CONFIG_FILENAME         "config.cfg"
 
 typedef struct MemArena_t MemArena_t;
 typedef struct Game_t Game_t;
@@ -51,8 +51,9 @@ b32 CreateDiagnosticsWindow( HINSTANCE hInstance );
 void SetDiagnosticsStatus( const char* msg );
 
 // win_main.c
+void ResizeScreen( b32 increase );
 void MemArena_DumpStats( MemArena_t* memArena );
-void SaveWinDebugConfig();
+void SaveWinConfig();
 void ToggleDiagnosticsWindow( void );
 
 // win_test_game_data.c
