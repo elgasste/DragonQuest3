@@ -1,5 +1,7 @@
 ﻿using DragonQuest3Editor.GameDataFileOps;
+using DragonQuest3Editor.Graphics;
 using System.Windows;
+using System.Windows.Media.Imaging;
 
 namespace DragonQuest3Editor.ViewModels
 {
@@ -7,15 +9,17 @@ namespace DragonQuest3Editor.ViewModels
    {
       private GameData _gameData;
 
+      private readonly TileTextureSet _tileTextureSet;
+      private readonly ActiveSpriteTextureSet _activeSpriteTextureSet;
+
+      public IReadOnlyList<ActiveSpriteTexture> ActiveSpriteTextures => _activeSpriteTextureSet.SpriteTextures;
+
       public MainWindowViewModel()
       {
          try
          {
             GameDataReader gameDataReader = new();
             _gameData = gameDataReader.ReadFromFile( Constants.GameDataFilePath );
-
-            // TODO: this is to make sure our read/write system works, get rid of it eventually
-            GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath );
          }
          catch ( Exception e )
          {
@@ -31,6 +35,14 @@ namespace DragonQuest3Editor.ViewModels
                _gameData = GameDataReader.GetDefaultGameData();
             }
          }
+
+         _tileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
+         _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
+
+         _gameData.TileTextureSet = _tileTextureSet.GetGameDataTileTextureSet();
+         _gameData.ActiveSpriteTextureSet = _activeSpriteTextureSet.GetGameDataActiveSpriteTextureSet();
+
+         GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath );
       }
    }
 }
