@@ -29,5 +29,36 @@ namespace DragonQuest3Editor.Graphics
             _tileBitmaps.Add( bitmap );
          }
       }
+
+      public GameDataTileTextureSet GetGameDataTileTextureSet()
+      {
+         if ( _tileBitmaps.Count == 0 )
+         {
+            throw new InvalidOperationException( "No tile bitmaps to convert." );
+         }
+
+         var tileSize = (uint)_tileBitmaps[0].PixelWidth;
+         var textureCount = (uint)_tileBitmaps.Count;
+         var pixelsPerTile = tileSize * tileSize;
+         var totalPixels = textureCount * pixelsPerTile;
+         var pixels = new uint[totalPixels];
+
+         for ( uint i = 0; i < textureCount; i++ )
+         {
+            var bitmap = _tileBitmaps[(int)i];
+            var pixelOffset = i * pixelsPerTile;
+            bitmap.CopyPixels( new Int32Rect( 0, 0, (int)tileSize, (int)tileSize ), pixels, (int)( tileSize * 4 ), (int)pixelOffset );
+         }
+
+         return new GameDataTileTextureSet
+         {
+            Header = new GameDataTileTextureSetHeader
+            {
+               TextureCount = textureCount,
+               TileSize = tileSize
+            },
+            Pixels = pixels
+         };
+      }
    }
 }
