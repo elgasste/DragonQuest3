@@ -1,7 +1,6 @@
 ﻿using DragonQuest3Editor.GameDataFileOps;
 using DragonQuest3Editor.Graphics;
 using System.Windows;
-using System.Windows.Media.Imaging;
 
 namespace DragonQuest3Editor.ViewModels
 {
