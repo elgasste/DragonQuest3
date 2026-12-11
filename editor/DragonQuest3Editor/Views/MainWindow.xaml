@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DragonQuest3Editor.Views"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="960" Width="1280">
    <DockPanel>
       <Menu DockPanel.Dock="Top">
          <MenuItem Header="_File">
@@ -42,6 +42,36 @@
             </TabItem>
 
             <TabItem Header="Active Sprite Textures">
+               <Grid>
+                  <Grid.ColumnDefinitions>
+                     <ColumnDefinition Width="200" />
+                     <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+
+                  <ComboBox Grid.Column="0"
+                            Margin="8"
+                            VerticalAlignment="Top"
+                            ItemsSource="{Binding ActiveSpriteViewModels}"
+                            SelectedItem="{Binding SelectedActiveSprite, Mode=TwoWay}"
+                            DisplayMemberPath="Index" />
+
+                  <ItemsControl Grid.Column="1"
+                                Margin="8"
+                                Width="76"
+                                HorizontalAlignment="Left"
+                                ItemsSource="{Binding SelectedActiveSprite.ActiveSpriteFrameViewModels}">
+                     <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                           <WrapPanel ItemWidth="36" ItemHeight="36" />
+                        </ItemsPanelTemplate>
+                     </ItemsControl.ItemsPanel>
+                     <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                           <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
+                        </DataTemplate>
+                     </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+               </Grid>
             </TabItem>
 
          </TabControl>

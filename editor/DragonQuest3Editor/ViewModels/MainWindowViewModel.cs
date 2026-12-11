@@ -24,6 +24,13 @@ namespace DragonQuest3Editor.ViewModels
          set => SetProperty( ref _selectedTileTexture, value );
       }
 
+      private ActiveSpriteViewModel? _selectedActiveSprite;
+      public ActiveSpriteViewModel? SelectedActiveSprite
+      {
+         get => _selectedActiveSprite;
+         set => SetProperty( ref _selectedActiveSprite, value );
+      }
+
       public MainWindowViewModel()
       {
          try
@@ -64,6 +71,7 @@ namespace DragonQuest3Editor.ViewModels
          }
 
          SelectedTileTexture = TileTextureViewModels.FirstOrDefault();
+         SelectedActiveSprite = ActiveSpriteViewModels.FirstOrDefault();
       }
 
       private void SaveGameData()
