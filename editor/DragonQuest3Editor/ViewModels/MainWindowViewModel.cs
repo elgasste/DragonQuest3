@@ -11,8 +11,6 @@ namespace DragonQuest3Editor.ViewModels
       private readonly TileTextureSet _tileTextureSet;
       private readonly ActiveSpriteTextureSet _activeSpriteTextureSet;
 
-      public IReadOnlyList<ActiveSpriteTexture> ActiveSpriteTextures => _activeSpriteTextureSet.SpriteTextures;
-
       public MainWindowViewModel()
       {
          try
@@ -38,6 +36,12 @@ namespace DragonQuest3Editor.ViewModels
          _tileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
 
+         // TODO: get rid of this eventually, it's only here now for testing purposes
+         WriteGameData();
+      }
+
+      private void WriteGameData()
+      {
          _gameData.TileTextureSet = _tileTextureSet.GetGameDataTileTextureSet();
          _gameData.ActiveSpriteTextureSet = _activeSpriteTextureSet.GetGameDataActiveSpriteTextureSet();
 
