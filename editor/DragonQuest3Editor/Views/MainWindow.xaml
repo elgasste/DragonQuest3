@@ -7,5 +7,19 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
    <Grid>
+      <TabControl>
+         <TabItem Header="Startup Data">
+         </TabItem>
+
+         <TabItem Header="Tile Maps">
+         </TabItem>
+
+         <TabItem Header="Tile Textures">
+         </TabItem>
+
+         <TabItem Header="Active Sprite Textures">
+         </TabItem>
+         
+      </TabControl>
    </Grid>
 </Window>
