@@ -1,5 +1,6 @@
 ﻿using DragonQuest3Editor.GameDataFileOps;
 using DragonQuest3Editor.Graphics;
+using System.Collections.ObjectModel;
 using System.Windows;
 
 namespace DragonQuest3Editor.ViewModels
@@ -11,12 +12,15 @@ namespace DragonQuest3Editor.ViewModels
       private readonly TileTextureSet _tileTextureSet;
       private readonly ActiveSpriteTextureSet _activeSpriteTextureSet;
 
+      public ObservableCollection<TileTextureViewModel> TileTextureViewModels { get; } = [];
+
       public MainWindowViewModel()
       {
          try
          {
             GameDataReader gameDataReader = new();
             _gameData = gameDataReader.ReadFromFile( Constants.GameDataFilePath );
+            LoadViewModels();
          }
          catch ( Exception e )
          {
@@ -38,6 +42,14 @@ namespace DragonQuest3Editor.ViewModels
 
          // TODO: get rid of this eventually, it's only here now for testing purposes
          WriteGameData();
+      }
+
+      private void LoadViewModels()
+      {
+         for ( int i = 0; i < _gameData.TileTextureSet.Header.TextureCount; i++ )
+         {
+            TileTextureViewModels.Add( new TileTextureViewModel( _tileTextureSet, i ) );
+         }
       }
 
       private void WriteGameData()
