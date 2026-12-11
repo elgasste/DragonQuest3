@@ -13,6 +13,7 @@ namespace DragonQuest3Editor.ViewModels
       private readonly ActiveSpriteTextureSet _activeSpriteTextureSet;
 
       public ObservableCollection<TileTextureViewModel> TileTextureViewModels { get; } = [];
+      public ObservableCollection<ActiveSpriteViewModel> ActiveSpriteViewModels { get; } = [];
 
       public MainWindowViewModel()
       {
@@ -20,7 +21,6 @@ namespace DragonQuest3Editor.ViewModels
          {
             GameDataReader gameDataReader = new();
             _gameData = gameDataReader.ReadFromFile( Constants.GameDataFilePath );
-            LoadViewModels();
          }
          catch ( Exception e )
          {
@@ -39,6 +39,7 @@ namespace DragonQuest3Editor.ViewModels
 
          _tileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
+         LoadViewModels();
 
          // TODO: get rid of this eventually, it's only here now for testing purposes
          WriteGameData();
@@ -49,6 +50,11 @@ namespace DragonQuest3Editor.ViewModels
          for ( int i = 0; i < _gameData.TileTextureSet.Header.TextureCount; i++ )
          {
             TileTextureViewModels.Add( new TileTextureViewModel( _tileTextureSet, i ) );
+         }
+
+         for ( int i = 0; i < _gameData.ActiveSpriteTextureSet.Header.TextureCount; i++ )
+         {
+            ActiveSpriteViewModels.Add( new ActiveSpriteViewModel( _activeSpriteTextureSet, i ) );
          }
       }
 
