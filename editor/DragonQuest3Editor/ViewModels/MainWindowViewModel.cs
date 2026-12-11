@@ -62,7 +62,10 @@ namespace DragonQuest3Editor.ViewModels
          _gameData.TileTextureSet = _tileTextureSet.GetGameDataTileTextureSet();
          _gameData.ActiveSpriteTextureSet = _activeSpriteTextureSet.GetGameDataActiveSpriteTextureSet();
 
-         GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath );
+         if ( GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath ) )
+         {
+            MessageBox.Show( "Game data saved successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information );
+         }
       }
 
       private ICommand? _saveGameDataCommand;

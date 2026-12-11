@@ -7,12 +7,12 @@ namespace DragonQuest3Editor.GameDataFileOps
 {
    public static class GameDataWriter
    {
-      public static void WriteToFile( ref GameData gameData, string filePath )
+      public static bool WriteToFile( ref GameData gameData, string filePath )
       {
          if ( gameData.TileMaps.Length == 0 )
          {
             MessageBox.Show( "You must have at least one tile map.", "No tile maps found", MessageBoxButton.OK, MessageBoxImage.Error );
-            return;
+            return false;
          }
 
          UpdateFileOffsets( ref gameData );
@@ -20,6 +20,8 @@ namespace DragonQuest3Editor.GameDataFileOps
          using FileStream fs = new( filePath, FileMode.Create, FileAccess.Write );
          WriteHeader( fs, ref gameData.Header );
          WriteChunks( fs, ref gameData );
+
+         return true;
       }
 
       private static void UpdateFileOffsets( ref GameData gameData )
