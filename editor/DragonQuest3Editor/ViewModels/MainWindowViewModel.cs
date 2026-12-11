@@ -1,7 +1,9 @@
-﻿using DragonQuest3Editor.GameDataFileOps;
+﻿using DragonQuest3Editor.Commands;
+using DragonQuest3Editor.GameDataFileOps;
 using DragonQuest3Editor.Graphics;
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Input;
 
 namespace DragonQuest3Editor.ViewModels
 {
@@ -40,9 +42,6 @@ namespace DragonQuest3Editor.ViewModels
          _tileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
          LoadViewModels();
-
-         // TODO: get rid of this eventually, it's only here now for testing purposes
-         WriteGameData();
       }
 
       private void LoadViewModels()
@@ -58,12 +57,15 @@ namespace DragonQuest3Editor.ViewModels
          }
       }
 
-      private void WriteGameData()
+      private void SaveGameData()
       {
          _gameData.TileTextureSet = _tileTextureSet.GetGameDataTileTextureSet();
          _gameData.ActiveSpriteTextureSet = _activeSpriteTextureSet.GetGameDataActiveSpriteTextureSet();
 
          GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath );
       }
+
+      private ICommand? _saveGameDataCommand;
+      public ICommand? SaveGameDataCommand => _saveGameDataCommand ??= new RelayCommand( SaveGameData, () => true );
    }
 }
