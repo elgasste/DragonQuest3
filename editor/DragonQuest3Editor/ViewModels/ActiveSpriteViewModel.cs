@@ -14,6 +14,13 @@ namespace DragonQuest3Editor.ViewModels
          private set => SetProperty( ref _index, value );
       }
 
+      private string _name = string.Empty;
+      public string Name
+      {
+         get => _name;
+         private set => SetProperty( ref _name, value );
+      }
+
       public ObservableCollection<ActiveSpriteFrameViewModel> ActiveSpriteFrameViewModels { get; } = [];
 
       public ActiveSpriteViewModel( ActiveSpriteTextureSet activeSpriteTextureSet, int index )
@@ -28,6 +35,8 @@ namespace DragonQuest3Editor.ViewModels
          ActiveSpriteFrameViewModels.Clear();
 
          var activeSpriteTexture = _activeSpriteTextureSet.SpriteTextures[index];
+         Name = activeSpriteTexture.Name;
+
          for ( int i = 0; i < activeSpriteTexture.FrameBitmaps.Count; i++ )
          {
             ActiveSpriteFrameViewModels.Add( new ActiveSpriteFrameViewModel( activeSpriteTexture, i ) );

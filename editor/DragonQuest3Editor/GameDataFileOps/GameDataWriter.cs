@@ -32,9 +32,10 @@ namespace DragonQuest3Editor.GameDataFileOps
          gameData.Header.FileOffsets.ActiveSpriteTextureSet = gameData.Header.FileOffsets.TileTextureSet +
                                                               Unsafe.SizeOf<GameDataTileTextureSetHeader>() +
                                                               gameData.TileTextureSet.Pixels.Length * 4;
-         gameData.Header.FileOffsets.StartupInfo = gameData.Header.FileOffsets.ActiveSpriteTextureSet +
-                                                   Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() +
-                                                   gameData.ActiveSpriteTextureSet.Pixels.Length * 4;
+         // MUFFINS: figure this out after the reading part.
+         //gameData.Header.FileOffsets.StartupInfo = gameData.Header.FileOffsets.ActiveSpriteTextureSet +
+         //                                          Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() +
+         //                                          gameData.ActiveSpriteTextureSet.Pixels.Length * 4;
          gameData.Header.FileOffsets.TileMaps = gameData.Header.FileOffsets.StartupInfo +
                                                 Unsafe.SizeOf<GameDataStartupInfo>();
       }
@@ -66,8 +67,9 @@ namespace DragonQuest3Editor.GameDataFileOps
       {
          ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref activeSpriteTextureSet.Header, 1 ) );
          fs.Write( bytes );
-         bytes = MemoryMarshal.AsBytes( activeSpriteTextureSet.Pixels.AsSpan() );
-         fs.Write( bytes );
+         // MUFFINS: figure this out after we finish the reading part.
+         //bytes = MemoryMarshal.AsBytes( activeSpriteTextureSet.Pixels.AsSpan() );
+         //fs.Write( bytes );
       }
 
       private static void WriteStartupInfo( FileStream fs, GameDataStartupInfo startupInfo )

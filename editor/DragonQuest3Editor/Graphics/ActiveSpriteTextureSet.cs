@@ -6,20 +6,22 @@ namespace DragonQuest3Editor.Graphics
 {
    public class ActiveSpriteTextureSet
    {
+      private readonly uint _frameCount;
+      private readonly uint _frameSize;
       private readonly List<ActiveSpriteTexture> _spriteTextures;
 
       public IReadOnlyList<ActiveSpriteTexture> SpriteTextures => _spriteTextures;
 
       public ActiveSpriteTextureSet( GameDataActiveSpriteTextureSet gameDataActiveSpriteTextureSet )
       {
-         _spriteTextures = [];
-         var frameCount = gameDataActiveSpriteTextureSet.Header.FrameCount;
-         var frameSize = gameDataActiveSpriteTextureSet.Header.FrameSize;
+         _spriteTextures = new List<ActiveSpriteTexture>();
+         _frameCount = gameDataActiveSpriteTextureSet.Header.FrameCount;
+         _frameSize = gameDataActiveSpriteTextureSet.Header.FrameSize;
          var spriteCount = gameDataActiveSpriteTextureSet.Header.TextureCount;
 
          for ( uint i = 0; i < spriteCount; i++ )
          {
-            _spriteTextures.Add( new ActiveSpriteTexture( frameCount, frameSize, gameDataActiveSpriteTextureSet.Pixels, i ) );
+            _spriteTextures.Add( new ActiveSpriteTexture( gameDataActiveSpriteTextureSet.Textures[i].Name, _frameCount, _frameSize, gameDataActiveSpriteTextureSet.Textures[i].Pixels ) );
          }
       }
 
@@ -30,34 +32,32 @@ namespace DragonQuest3Editor.Graphics
             throw new InvalidOperationException( "No active sprite textures to convert." );
          }
 
-         var frameCount = (uint)_spriteTextures[0].FrameBitmaps.Count / (uint)Direction.Count;
-         var frameSize = (uint)_spriteTextures[0].FrameBitmaps[0].PixelWidth;
-         var framesPerSprite = frameCount * (uint)Direction.Count;
-         var spriteCount = (uint)_spriteTextures.Count;
-         var totalPixels = spriteCount * framesPerSprite * frameSize * frameSize;
-         var pixels = new uint[totalPixels];
-
-         for ( uint i = 0; i < spriteCount; i++ )
-         {
-            var spriteTexture = _spriteTextures[(int)i];
-            for ( uint j = 0; j < framesPerSprite; j++ )
-            {
-               var bitmap = spriteTexture.FrameBitmaps[(int)j];
-               var pixelOffset = i * framesPerSprite * frameSize * frameSize + j * frameSize * frameSize;
-               bitmap.CopyPixels( new Int32Rect( 0, 0, (int)frameSize, (int)frameSize ), pixels, (int)( frameSize * 4 ), (int)pixelOffset );
-            }
-         }
-
-         return new GameDataActiveSpriteTextureSet
+         var gameDataTextureSet = new GameDataActiveSpriteTextureSet
          {
             Header = new GameDataActiveSpriteTextureSetHeader
             {
-               TextureCount = spriteCount,
-               FrameCount = frameCount,
-               FrameSize = frameSize
+               TextureCount = (uint)_spriteTextures.Count,
+               FrameCount = _frameCount,
+               FrameSize = _frameSize
             },
-            Pixels = pixels
+            Textures = new GameDataActiveSpriteTexture[_spriteTextures.Count]
          };
+
+         for ( uint i = 0; i < _spriteTextures.Count; i++ )
+         {
+            var spriteTexture = _spriteTextures[(int)i];
+            gameDataTextureSet.Textures[i].Name = spriteTexture.Name;
+            gameDataTextureSet.Textures[i].Pixels = new uint[_frameCount * (uint)Direction.Count * _frameSize * _frameSize];
+
+            for ( uint j = 0; j < _frameCount * (uint)Direction.Count; j++ )
+            {
+               var bitmap = spriteTexture.FrameBitmaps[(int)j];
+               var pixelOffset = j * _frameSize * _frameSize;
+               bitmap.CopyPixels( new Int32Rect( 0, 0, (int)_frameSize, (int)_frameSize ), gameDataTextureSet.Textures[i].Pixels, (int)( _frameSize * 4 ), (int)pixelOffset );
+            }
+         }
+
+         return gameDataTextureSet;
       }
    }
 }

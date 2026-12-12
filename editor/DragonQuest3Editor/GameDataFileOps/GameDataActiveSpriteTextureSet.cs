@@ -6,6 +6,6 @@ namespace DragonQuest3Editor.GameDataFileOps
    public struct GameDataActiveSpriteTextureSet
    {
       public GameDataActiveSpriteTextureSetHeader Header;
-      public uint[] Pixels;
+      public GameDataActiveSpriteTexture[] Textures;
    }
 }
