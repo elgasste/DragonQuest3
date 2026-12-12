@@ -111,7 +111,7 @@ namespace DragonQuest3Editor.GameDataFileOps
             bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref tileMaps[i].Header, 1 ) );
             fs.Write( bytes );
 
-            nextOffset += Unsafe.SizeOf<GameDataTileMapInfo>() +
+            nextOffset += Constants.GameDataTileMapInfoSize +
                           ( tileMaps[i].Tiles.Length * Unsafe.SizeOf<GameDataTile>() ) +
                           ( tileMaps[i].Portals.Length * Unsafe.SizeOf<GameDataPortalInfo>() ) +
                           ( tileMaps[i].Npcs.Length * Unsafe.SizeOf<GameDataNpcInfo>() );
@@ -120,8 +120,8 @@ namespace DragonQuest3Editor.GameDataFileOps
          // tile maps
          for ( int i = 0; i < tileMaps.Length; i++ )
          {
-            bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref tileMaps[i].Info, 1 ) );
-            fs.Write( bytes );
+            WriteTileMapInfo( fs, ref tileMaps[i].Info );
+
             bytes = MemoryMarshal.AsBytes( tileMaps[i].Tiles.AsSpan() );
             fs.Write( bytes );
             bytes = MemoryMarshal.AsBytes( tileMaps[i].Portals.AsSpan() );
@@ -129,6 +129,22 @@ namespace DragonQuest3Editor.GameDataFileOps
             bytes = MemoryMarshal.AsBytes( tileMaps[i].Npcs.AsSpan() );
             fs.Write( bytes );
          }
+      }
+
+      private static void WriteTileMapInfo( FileStream fs, ref GameDataTileMapInfo info )
+      {
+         fs.Write( BitConverter.GetBytes( info.Id ) );
+
+         byte[] nameBytes = new byte[Constants.TileMapNameLength];
+         var nameSourceBytes = System.Text.Encoding.ASCII.GetBytes( info.Name ?? string.Empty );
+         Array.Copy( nameSourceBytes, nameBytes, Math.Min( nameSourceBytes.Length, Constants.TileMapNameLength ) );
+         fs.Write( nameBytes );
+
+         fs.Write( BitConverter.GetBytes( info.TilesX ) );
+         fs.Write( BitConverter.GetBytes( info.TilesY ) );
+         fs.Write( BitConverter.GetBytes( info.PortalCount ) );
+         fs.Write( BitConverter.GetBytes( info.NpcCount ) );
+         fs.Write( BitConverter.GetBytes( info.Flags ) );
       }
    }
 }

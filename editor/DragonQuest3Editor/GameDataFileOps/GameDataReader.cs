@@ -248,7 +248,7 @@ namespace DragonQuest3Editor.GameDataFileOps
             throw new InvalidDataException( $"Game data file is too short to contain the expected tile map info for tile map {gameData.TileMaps[index].Header.Id}" );
          }
 
-         gameData.TileMaps[index].Info = MemoryMarshal.Read<GameDataTileMapInfo>( _fileBytes.AsSpan( chunkOffset + gameData.TileMaps[index].Header.Offset ) );
+         gameData.TileMaps[index].Info = ReadTileMapInfo( chunkOffset + gameData.TileMaps[index].Header.Offset );
          if ( !tileMapIds.Add( gameData.TileMaps[index].Info.Id ) )
          {
             throw new InvalidDataException( $"Game data file contains duplicate tile map id {gameData.TileMaps[index].Info.Id}" );
@@ -259,16 +259,51 @@ namespace DragonQuest3Editor.GameDataFileOps
          ReadNpcs( ref gameData, index );
       }
 
+      private GameDataTileMapInfo ReadTileMapInfo( int offset )
+      {
+         if ( offset + Constants.GameDataTileMapInfoSize > _fileBytes!.Length )
+         {
+            throw new InvalidDataException( "Game data file is too short to contain a valid tile map info" );
+         }
+
+         var span = _fileBytes.AsSpan( offset );
+
+         var id = MemoryMarshal.Read<uint>( span );
+
+         var nameBytes = span.Slice( 4, Constants.TileMapNameLength );
+         var nameNullIndex = nameBytes.IndexOf( (byte)0 );
+         var nameLength = nameNullIndex >= 0 ? nameNullIndex : nameBytes.Length;
+         var name = System.Text.Encoding.ASCII.GetString( nameBytes[..nameLength] );
+
+         var fieldsOffset = 4 + Constants.TileMapNameLength;
+         var tilesX = MemoryMarshal.Read<uint>( span[fieldsOffset..] );
+         var tilesY = MemoryMarshal.Read<uint>( span[( fieldsOffset + 4 )..] );
+         var portalCount = MemoryMarshal.Read<uint>( span[( fieldsOffset + 8 )..] );
+         var npcCount = MemoryMarshal.Read<uint>( span[( fieldsOffset + 12 )..] );
+         var flags = MemoryMarshal.Read<uint>( span[( fieldsOffset + 16 )..] );
+
+         return new GameDataTileMapInfo
+         {
+            Id = id,
+            Name = name,
+            TilesX = tilesX,
+            TilesY = tilesY,
+            PortalCount = portalCount,
+            NpcCount = npcCount,
+            Flags = flags
+         };
+      }
+
       private void ReadTiles( ref GameData gameData, int tileMapIndex )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileMaps;
-         if ( chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) > _fileBytes!.Length )
+         if ( chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Constants.GameDataTileMapInfoSize + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) > _fileBytes!.Length )
          {
             throw new InvalidDataException( $"Game data file is too short to contain the expected tile data for tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
          }
 
          gameData.TileMaps[tileMapIndex].Tiles = new GameDataTile[gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY];
-         _fileBytes.AsSpan( chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>(), (int)( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileMaps[tileMapIndex].Tiles.AsSpan() ) );
+         _fileBytes.AsSpan( chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Constants.GameDataTileMapInfoSize, (int)( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) ).CopyTo( MemoryMarshal.AsBytes( gameData.TileMaps[tileMapIndex].Tiles.AsSpan() ) );
          foreach ( var tile in gameData.TileMaps[tileMapIndex].Tiles )
          {
             if ( tile.IsPassable != 0 && tile.IsPassable != 1 )
@@ -289,7 +324,7 @@ namespace DragonQuest3Editor.GameDataFileOps
       private void ReadPortals( ref GameData gameData, int tileMapIndex )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileMaps;
-         var portalsOffset = chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() );
+         var portalsOffset = chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Constants.GameDataTileMapInfoSize + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() );
          if ( portalsOffset + gameData.TileMaps[tileMapIndex].Info.PortalCount * Unsafe.SizeOf<GameDataPortalInfo>() > _fileBytes!.Length )
          {
             throw new InvalidDataException( $"Game data file is too short to contain the expected portal data for tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );
@@ -313,7 +348,7 @@ namespace DragonQuest3Editor.GameDataFileOps
       private void ReadNpcs( ref GameData gameData, int tileMapIndex )
       {
          var chunkOffset = gameData.Header.FileOffsets.TileMaps;
-         var npcsOffset = chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Unsafe.SizeOf<GameDataTileMapInfo>() + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) + ( gameData.TileMaps[tileMapIndex].Info.PortalCount * Unsafe.SizeOf<GameDataPortalInfo>() );
+         var npcsOffset = chunkOffset + gameData.TileMaps[tileMapIndex].Header.Offset + Constants.GameDataTileMapInfoSize + ( gameData.TileMaps[tileMapIndex].Info.TilesX * gameData.TileMaps[tileMapIndex].Info.TilesY * Unsafe.SizeOf<GameDataTile>() ) + ( gameData.TileMaps[tileMapIndex].Info.PortalCount * Unsafe.SizeOf<GameDataPortalInfo>() );
          if ( npcsOffset + gameData.TileMaps[tileMapIndex].Info.NpcCount * Unsafe.SizeOf<GameDataNpcInfo>() > _fileBytes!.Length )
          {
             throw new InvalidDataException( $"Game data file is too short to contain the expected NPC data for tile map {gameData.TileMaps[tileMapIndex].Header.Id}" );

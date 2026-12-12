@@ -22,6 +22,9 @@ namespace DragonQuest3Editor
       public const int ActiveSpriteNameLength = 8;
       public const int TileMapNameLength = 16;
 
+      // Id (4) + Name (TileMapNameLength) + TilesX (4) + TilesY (4) + PortalCount (4) + NpcCount (4) + Flags (4)
+      public const int GameDataTileMapInfoSize = 4 + TileMapNameLength + 4 + 4 + 4 + 4 + 4;
+
       public const uint MaxPlayers = 4;
 
       public const int SpriteHitBoxSize = 12;
