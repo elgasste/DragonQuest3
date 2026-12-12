@@ -53,7 +53,7 @@
                             VerticalAlignment="Top"
                             ItemsSource="{Binding ActiveSpriteViewModels}"
                             SelectedItem="{Binding SelectedActiveSprite, Mode=TwoWay}"
-                            DisplayMemberPath="Index" />
+                            DisplayMemberPath="Name" />
 
                   <ItemsControl Grid.Column="1"
                                 Margin="8"

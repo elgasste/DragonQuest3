@@ -9,22 +9,22 @@ namespace DragonQuest3Editor.Graphics
    {
       private readonly List<WriteableBitmap> _frameBitmaps;
 
+      public string Name { get; set; } = string.Empty;
+
       public IReadOnlyList<WriteableBitmap> FrameBitmaps => _frameBitmaps;
 
-      public ActiveSpriteTexture( uint frameCount, uint frameSize, uint[] pixels, uint spriteIndex )
+      public ActiveSpriteTexture( string name, uint frameCount, uint frameSize, uint[] pixels )
       {
+         Name = name;
          _frameBitmaps = [];
 
          var textureCount = frameCount * (uint)Direction.Count;
-         var pixelsPerFrame = frameSize * frameSize;
          var stride = (int)( frameSize * 4 );
-         var spriteOffset = spriteIndex * textureCount * pixelsPerFrame;
 
          for ( uint i = 0; i < textureCount; i++ )
          {
             var bitmap = new WriteableBitmap( (int)frameSize, (int)frameSize, 96, 96, PixelFormats.Bgra32, null );
-            var pixelOffset = spriteOffset + ( i * pixelsPerFrame );
-            var framePixels = pixels.AsSpan( (int)pixelOffset, (int)pixelsPerFrame ).ToArray();
+            var framePixels = pixels.AsSpan( (int)( i * frameSize * frameSize ), (int)( frameSize * frameSize ) ).ToArray();
             bitmap.WritePixels( new Int32Rect( 0, 0, (int)frameSize, (int)frameSize ), framePixels, stride, 0 );
             _frameBitmaps.Add( bitmap );
          }

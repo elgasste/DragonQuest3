@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using DragonQuest3Editor.Enums;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -32,9 +33,15 @@ namespace DragonQuest3Editor.GameDataFileOps
          gameData.Header.FileOffsets.ActiveSpriteTextureSet = gameData.Header.FileOffsets.TileTextureSet +
                                                               Unsafe.SizeOf<GameDataTileTextureSetHeader>() +
                                                               gameData.TileTextureSet.Pixels.Length * 4;
+
+         var activeSpriteTextureSize = Constants.ActiveSpriteNameLength +
+                                       (int)( gameData.ActiveSpriteTextureSet.Header.FrameCount * (uint)Direction.Count *
+                                              gameData.ActiveSpriteTextureSet.Header.FrameSize *
+                                              gameData.ActiveSpriteTextureSet.Header.FrameSize ) * 4;
          gameData.Header.FileOffsets.StartupInfo = gameData.Header.FileOffsets.ActiveSpriteTextureSet +
                                                    Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() +
-                                                   gameData.ActiveSpriteTextureSet.Pixels.Length * 4;
+                                                   (int)gameData.ActiveSpriteTextureSet.Header.TextureCount * activeSpriteTextureSize;
+
          gameData.Header.FileOffsets.TileMaps = gameData.Header.FileOffsets.StartupInfo +
                                                 Unsafe.SizeOf<GameDataStartupInfo>();
       }
@@ -66,8 +73,19 @@ namespace DragonQuest3Editor.GameDataFileOps
       {
          ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref activeSpriteTextureSet.Header, 1 ) );
          fs.Write( bytes );
-         bytes = MemoryMarshal.AsBytes( activeSpriteTextureSet.Pixels.AsSpan() );
-         fs.Write( bytes );
+
+         for ( int i = 0; i < activeSpriteTextureSet.Textures.Length; i++ )
+         {
+            var texture = activeSpriteTextureSet.Textures[i];
+
+            byte[] nameBytes = new byte[Constants.ActiveSpriteNameLength];
+            var nameSourceBytes = System.Text.Encoding.ASCII.GetBytes( texture.Name ?? string.Empty );
+            Array.Copy( nameSourceBytes, nameBytes, Math.Min( nameSourceBytes.Length, Constants.ActiveSpriteNameLength ) );
+            fs.Write( nameBytes );
+
+            bytes = MemoryMarshal.AsBytes( texture.Pixels.AsSpan() );
+            fs.Write( bytes );
+         }
       }
 
       private static void WriteStartupInfo( FileStream fs, GameDataStartupInfo startupInfo )

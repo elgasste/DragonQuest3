@@ -4,6 +4,7 @@
 #include "file.h"
 #include "game_data.h"
 #include "platform.h"
+#include "sprite_texture_set.h"
 #include "unity.h"
 #include "version.h"
 
@@ -260,6 +261,22 @@ void test_GameData_Create_TruncatedActiveSpriteTexturesIsRejected( void )
    TEST_ASSERT_EQUAL_UINT( 2, g_freeCount );
 }
 
+void test_GameData_Create_TruncatedNamedActiveSpriteTextureIsRejected( void )
+{
+   GameDataFileOffsets_t offsets = { 32, 64, 64, 144 };
+   GameDataActiveSpriteTextureSetHeader_t activeSpriteTextureSetHeader = { 1, 1, 1 };
+   GameData_t* gameData;
+
+   WriteValidGameData();
+   memcpy( g_fileData + 7, &offsets, sizeof( offsets ) );
+   memcpy( g_fileData + offsets.activeSpriteTextureSet, &activeSpriteTextureSetHeader, sizeof( activeSpriteTextureSetHeader ) );
+   g_file.size = 64 + sizeof( activeSpriteTextureSetHeader ) + SPRITE_TEXTURE_NAME_SIZE + ( 15 * sizeof( u32 ) );
+   gameData = CreateGameData();
+
+   TEST_ASSERT_NULL( gameData );
+   TEST_ASSERT_EQUAL_UINT( 2, g_fatalErrorCount );
+}
+
 void test_GameData_Create_TruncatedTileMapInfoIsRejected( void )
 {
    GameDataTileMapHeader_t tileMapHeader = { 7, 104 };
@@ -475,6 +492,7 @@ int main( void )
    RUN_TEST( test_GameData_Create_InvalidFileOffsetCleansUpAllocatedObjects );
    RUN_TEST( test_GameData_Create_TruncatedTileTexturesIsRejected );
    RUN_TEST( test_GameData_Create_TruncatedActiveSpriteTexturesIsRejected );
+   RUN_TEST( test_GameData_Create_TruncatedNamedActiveSpriteTextureIsRejected );
    RUN_TEST( test_GameData_Create_TruncatedTileMapInfoIsRejected );
    RUN_TEST( test_GameData_Create_TruncatedTileMapDataIsRejected );
    RUN_TEST( test_GameData_Create_TruncatedStartupInfoIsRejectedAndFreed );

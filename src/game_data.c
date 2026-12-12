@@ -1,9 +1,11 @@
 #include <string.h>
 
+#include "direction.h"
 #include "file.h"
 #include "game_data.h"
 #include "mem_arena.h"
 #include "platform.h"
+#include "sprite_texture_set.h"
 #include "version.h"
 
 struct GameData_t
@@ -246,10 +248,10 @@ internal b32 GameData_ValidateActiveSpriteTextureSet( GameData_t* gameData )
       return False;
    }
 
-   if ( fileOffset + (i32)sizeof( GameDataActiveSpriteTextureSetHeader_t ) + (i32)( textureSetHeader.textureCount *
-                                                                                    textureSetHeader.frameCount *
-                                                                                    textureSetHeader.frameSize * textureSetHeader.frameSize *
-                                                                                    sizeof( u32 ) ) > file->size )
+   if ( fileOffset + (i32)sizeof( GameDataActiveSpriteTextureSetHeader_t ) +
+        (i32)( textureSetHeader.textureCount *
+               ( SPRITE_TEXTURE_NAME_SIZE + ( textureSetHeader.frameCount * Direction_Count *
+                                              textureSetHeader.frameSize * textureSetHeader.frameSize * sizeof( u32 ) ) ) ) > file->size )
    {
       Platform_FatalError( "game data file is too small to contain all active sprite textures." );
       return False;

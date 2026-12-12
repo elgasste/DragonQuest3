@@ -19,7 +19,9 @@ size_t ActiveSpriteTextureSet_GetStructSize( void )
 
 ActiveSpriteTextureSet_t* ActiveSpriteTextureSet_CreateFromGameData( MemArena_t* memArena, GameData_t* gameData )
 {
-   i32 fileOffset, textureDataOffset, textureDataSize;
+   u32 i;
+   i32 fileOffset, textureDataOffset, textureDataSize, texturePixelsSize;
+   char name[SPRITE_TEXTURE_NAME_SIZE];
    GameDataFileOffsets_t fileOffsets;
    ActiveSpriteTextureSet_t* textureSet;
    File_t* file;
@@ -40,10 +42,16 @@ ActiveSpriteTextureSet_t* ActiveSpriteTextureSet_CreateFromGameData( MemArena_t*
 
    if ( textureSet->textureCount > 0 )
    {
-      textureDataSize = textureSet->textureCount * textureSet->frameSize * textureSet->frameSize * textureSet->frameCount * Direction_Count * sizeof( u32 );
+      texturePixelsSize = textureSet->frameSize * textureSet->frameSize * textureSet->frameCount * Direction_Count * sizeof( u32 );
+      textureDataSize = ( texturePixelsSize * textureSet->textureCount ) + ( textureSet->textureCount * SPRITE_TEXTURE_NAME_SIZE );
       textureSet->textures = (u32*)MemArena_AllocMem( memArena, textureDataSize );
       Platform_FileSeek( file, textureDataOffset, 0 );
-      Platform_ReadFileBytes( file, (u8*)( textureSet->textures ), textureDataSize );
+
+      for ( i = 0; i < textureSet->textureCount; i++ )
+      {
+         Platform_ReadFileBytes( file, (u8*)name, SPRITE_TEXTURE_NAME_SIZE );
+         Platform_ReadFileBytes( file, (u8*)( textureSet->textures + ( i * texturePixelsSize / sizeof(u32) ) ), texturePixelsSize );
+      }
    }
 
    return textureSet;

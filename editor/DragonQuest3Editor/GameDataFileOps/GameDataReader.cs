@@ -172,16 +172,33 @@ namespace DragonQuest3Editor.GameDataFileOps
             throw new InvalidDataException( "Game data file contains an active sprite texture set with a texture count that does not match the frame count" );
          }
 
-         var pixelCount = gameData.ActiveSpriteTextureSet.Header.TextureCount *
-                          gameData.ActiveSpriteTextureSet.Header.FrameCount * 4 *
-                          gameData.ActiveSpriteTextureSet.Header.FrameSize * gameData.ActiveSpriteTextureSet.Header.FrameSize;
-         if ( pixelCount * 4 > _fileBytes.Length - ( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() ) )
+         var pixelsPerTexture = gameData.ActiveSpriteTextureSet.Header.FrameCount * 4 *
+                                gameData.ActiveSpriteTextureSet.Header.FrameSize * gameData.ActiveSpriteTextureSet.Header.FrameSize;
+         var totalPixelCount = gameData.ActiveSpriteTextureSet.Header.TextureCount * pixelsPerTexture;
+         var nameCount = gameData.ActiveSpriteTextureSet.Header.TextureCount * Constants.ActiveSpriteNameLength;
+         if ( ( totalPixelCount * 4 ) + nameCount > _fileBytes.Length - ( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>() ) )
          {
-            throw new InvalidDataException( "Game data file is too short to contain the expected number of tile textures" );
+            throw new InvalidDataException( "Game data file is too short to contain the expected number of active sprite textures" );
          }
 
-         gameData.ActiveSpriteTextureSet.Pixels = new uint[pixelCount];
-         _fileBytes.AsSpan( chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>(), (int)( pixelCount * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.ActiveSpriteTextureSet.Pixels.AsSpan() ) );
+         gameData.ActiveSpriteTextureSet.Textures = new GameDataActiveSpriteTexture[gameData.ActiveSpriteTextureSet.Header.TextureCount];
+
+         var textureSize = Constants.ActiveSpriteNameLength + (int)( pixelsPerTexture * 4 );
+         var texturesOffset = chunkOffset + Unsafe.SizeOf<GameDataActiveSpriteTextureSetHeader>();
+
+         for ( int i = 0; i < gameData.ActiveSpriteTextureSet.Header.TextureCount; i++ )
+         {
+            var offset = texturesOffset + i * textureSize;
+
+            var nameBytes = _fileBytes.AsSpan( offset, Constants.ActiveSpriteNameLength );
+            var nameNullIndex = nameBytes.IndexOf( (byte)0 );
+            var nameLength = nameNullIndex >= 0 ? nameNullIndex : nameBytes.Length;
+            gameData.ActiveSpriteTextureSet.Textures[i].Name = System.Text.Encoding.ASCII.GetString( nameBytes[..nameLength] );
+
+            gameData.ActiveSpriteTextureSet.Textures[i].Pixels = new uint[pixelsPerTexture];
+            var pixelsOffset = offset + Constants.ActiveSpriteNameLength;
+            _fileBytes.AsSpan( pixelsOffset, (int)( pixelsPerTexture * 4 ) ).CopyTo( MemoryMarshal.AsBytes( gameData.ActiveSpriteTextureSet.Textures[i].Pixels.AsSpan() ) );
+         }
       }
 
       private void ReadStartupInfo( ref GameData gameData )
