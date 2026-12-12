@@ -5,27 +5,76 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DragonQuest3Editor.Views"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-   <Grid>
-      <ScrollViewer VerticalScrollBarVisibility="Auto">
-         <ItemsControl ItemsSource="{Binding ActiveSpriteTextures}">
-            <ItemsControl.ItemTemplate>
-               <DataTemplate>
-                  <ItemsControl ItemsSource="{Binding FrameBitmaps}" Margin="2">
-                     <ItemsControl.ItemsPanel>
+        Title="MainWindow" Height="960" Width="1280">
+   <DockPanel>
+      <Menu DockPanel.Dock="Top">
+         <MenuItem Header="_File">
+            <MenuItem Header="_Save Game Data" Command="{Binding SaveGameDataCommand}" />
+         </MenuItem>
+      </Menu>
+
+      <Grid>
+         <TabControl>
+            <TabItem Header="Startup Data">
+            </TabItem>
+
+            <TabItem Header="Tile Maps">
+            </TabItem>
+
+            <TabItem Header="Tile Textures">
+               <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <ListBox ItemsSource="{Binding TileTextureViewModels}"
+                           SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
+                           BorderThickness="0"
+                           Background="Transparent">
+                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                     </ListBox.ItemsPanel>
+                     <ListBox.ItemTemplate>
+                        <DataTemplate>
+                           <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
+                        </DataTemplate>
+                     </ListBox.ItemTemplate>
+                  </ListBox>
+               </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Active Sprite Textures">
+               <Grid>
+                  <Grid.ColumnDefinitions>
+                     <ColumnDefinition Width="200" />
+                     <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+
+                  <ComboBox Grid.Column="0"
+                            Margin="8"
+                            VerticalAlignment="Top"
+                            ItemsSource="{Binding ActiveSpriteViewModels}"
+                            SelectedItem="{Binding SelectedActiveSprite, Mode=TwoWay}"
+                            DisplayMemberPath="Index" />
+
+                  <ItemsControl Grid.Column="1"
+                                Margin="8"
+                                Width="76"
+                                HorizontalAlignment="Left"
+                                ItemsSource="{Binding SelectedActiveSprite.ActiveSpriteFrameViewModels}">
+                     <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                           <WrapPanel ItemWidth="36" ItemHeight="36" />
                         </ItemsPanelTemplate>
                      </ItemsControl.ItemsPanel>
                      <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                           <Image Source="{Binding}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
+                           <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
                         </DataTemplate>
                      </ItemsControl.ItemTemplate>
                   </ItemsControl>
-               </DataTemplate>
-            </ItemsControl.ItemTemplate>
-         </ItemsControl>
-      </ScrollViewer>
-   </Grid>
+               </Grid>
+            </TabItem>
+
+         </TabControl>
+      </Grid>
+   </DockPanel>
 </Window>

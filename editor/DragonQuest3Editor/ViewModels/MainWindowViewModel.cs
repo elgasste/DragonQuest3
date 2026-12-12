@@ -1,6 +1,9 @@
-﻿using DragonQuest3Editor.GameDataFileOps;
+﻿using DragonQuest3Editor.Commands;
+using DragonQuest3Editor.GameDataFileOps;
 using DragonQuest3Editor.Graphics;
+using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Input;
 
 namespace DragonQuest3Editor.ViewModels
 {
@@ -11,7 +14,22 @@ namespace DragonQuest3Editor.ViewModels
       private readonly TileTextureSet _tileTextureSet;
       private readonly ActiveSpriteTextureSet _activeSpriteTextureSet;
 
-      public IReadOnlyList<ActiveSpriteTexture> ActiveSpriteTextures => _activeSpriteTextureSet.SpriteTextures;
+      public ObservableCollection<TileTextureViewModel> TileTextureViewModels { get; } = [];
+      public ObservableCollection<ActiveSpriteViewModel> ActiveSpriteViewModels { get; } = [];
+
+      private TileTextureViewModel? _selectedTileTexture;
+      public TileTextureViewModel? SelectedTileTexture
+      {
+         get => _selectedTileTexture;
+         set => SetProperty( ref _selectedTileTexture, value );
+      }
+
+      private ActiveSpriteViewModel? _selectedActiveSprite;
+      public ActiveSpriteViewModel? SelectedActiveSprite
+      {
+         get => _selectedActiveSprite;
+         set => SetProperty( ref _selectedActiveSprite, value );
+      }
 
       public MainWindowViewModel()
       {
@@ -37,11 +55,37 @@ namespace DragonQuest3Editor.ViewModels
 
          _tileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
+         LoadViewModels();
+      }
 
+      private void LoadViewModels()
+      {
+         for ( int i = 0; i < _gameData.TileTextureSet.Header.TextureCount; i++ )
+         {
+            TileTextureViewModels.Add( new TileTextureViewModel( _tileTextureSet, i ) );
+         }
+
+         for ( int i = 0; i < _gameData.ActiveSpriteTextureSet.Header.TextureCount; i++ )
+         {
+            ActiveSpriteViewModels.Add( new ActiveSpriteViewModel( _activeSpriteTextureSet, i ) );
+         }
+
+         SelectedTileTexture = TileTextureViewModels.FirstOrDefault();
+         SelectedActiveSprite = ActiveSpriteViewModels.FirstOrDefault();
+      }
+
+      private void SaveGameData()
+      {
          _gameData.TileTextureSet = _tileTextureSet.GetGameDataTileTextureSet();
          _gameData.ActiveSpriteTextureSet = _activeSpriteTextureSet.GetGameDataActiveSpriteTextureSet();
 
-         GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath );
+         if ( GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath ) )
+         {
+            MessageBox.Show( "Game data saved successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information );
+         }
       }
+
+      private ICommand? _saveGameDataCommand;
+      public ICommand? SaveGameDataCommand => _saveGameDataCommand ??= new RelayCommand( SaveGameData, () => true );
    }
 }
