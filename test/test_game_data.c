@@ -70,10 +70,15 @@ internal void WriteValidGameData( void )
    GameDataVersion_t version = { GAME_VERSION_MAJOR, GAME_VERSION_MINOR, GAME_VERSION_MAINT };
    GameDataFileOffsets_t offsets = { 32, 64, 96, 144 };
    GameDataStartupInfo_t startupInfo = { 4, 12, 12, -2, -4, 7, 40, Direction_Down, False, 1.0f };
-   GameDataTileMapHeader_t mapOffsets[2] = { { 7, 32 }, { 9, 64 } };
-   GameDataTileMapInfo_t mapInfo1 = { 7, 0, 0, 0, 0, 0 };
-   GameDataTileMapInfo_t mapInfo2 = { 9, 0, 0, 0, 0, 0 };
+   GameDataTileMapHeader_t mapOffsets[2] = { { 7, 24 }, { 9, 64 } };
+   GameDataTileMapInfo_t mapInfo1;
+   GameDataTileMapInfo_t mapInfo2;
    u32 tileMapCount = 2;
+
+   memset( &mapInfo1, 0, sizeof( mapInfo1 ) );
+   memset( &mapInfo2, 0, sizeof( mapInfo2 ) );
+   mapInfo1.id = 7;
+   mapInfo2.id = 9;
 
    memset( g_fileData, 0, sizeof( g_fileData ) );
    memcpy( g_fileData, GAME_DATA_MAGIC, 4 );
@@ -297,8 +302,15 @@ void test_GameData_Create_TruncatedTileMapDataIsRejected( void )
 {
    GameDataFileOffsets_t offsets = { 32, 64, 96, 144 };
    GameDataTileMapHeader_t tileMapHeader = { 7, 64 };
-   GameDataTileMapInfo_t tileMapInfo = { 7, 1, 1, 1, 1, 0 };
+   GameDataTileMapInfo_t tileMapInfo;
    GameData_t* gameData;
+
+   memset( &tileMapInfo, 0, sizeof( tileMapInfo ) );
+   tileMapInfo.id = 7;
+   tileMapInfo.tilesX = 1;
+   tileMapInfo.tilesY = 1;
+   tileMapInfo.portalCount = 1;
+   tileMapInfo.npcCount = 1;
 
    WriteValidGameData();
    memcpy( g_fileData + 148, &tileMapHeader, sizeof( tileMapHeader ) );

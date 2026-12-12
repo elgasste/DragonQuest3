@@ -111,6 +111,7 @@ PACKED_STRUCT
 typedef struct GameDataTileMapInfo_t
 {
    u32 id;
+   char name[16];
    u32 tilesX;
    u32 tilesY;
    u32 portalCount;

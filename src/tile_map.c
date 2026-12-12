@@ -127,7 +127,8 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
    Npc_t* npc;
    Entity_t* entity;
    GameDataFileOffsets_t fileOffsets;
-   GameDataTileMapHeader_t tileMapFileOffset;
+   GameDataTileMapHeader_t tileMapHeader;
+   GameDataTileMapInfo_t tileMapInfo;
    File_t* file;
    GameDataTile_t* gameDataTiles;
    GameDataTileMapPortalInfo_t* gameDataPortals;
@@ -140,19 +141,26 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t *memArena, GameData_t* gameDat
    
    for ( i = 0; i < tileMapCount; i++ )
    {
-      tileMapFileOffset = GameData_GetTileMapOffset( gameData, tileMapId );
+      tileMapHeader = GameData_GetTileMapOffset( gameData, tileMapId );
 
-      if ( tileMapFileOffset.id == tileMapId )
+      if ( tileMapHeader.id == tileMapId )
       {
          chunkOffset = fileOffsets.tileMaps;
-         tileMapOffset = chunkOffset + tileMapFileOffset.offset;
+         tileMapOffset = chunkOffset + tileMapHeader.offset;
 
          // tile map
          tileMap = (TileMap_t*)MemArena_AllocMem( memArena, TileMap_GetStructSize() );
          tileMap->tileSizePixels = tileSizePixels;
          tileMap->portals = 0;
          Platform_FileSeek( file, tileMapOffset, 0 );
-         Platform_ReadFileBytes( file, (u8*)( &tileMap->id ), sizeof( GameDataTileMapInfo_t ) );
+         Platform_ReadFileBytes( file, (u8*)( &tileMapInfo ), sizeof( GameDataTileMapInfo_t ) );
+
+         tileMap->id = tileMapInfo.id;
+         tileMap->tilesX = tileMapInfo.tilesX;
+         tileMap->tilesY = tileMapInfo.tilesY;
+         tileMap->portalCount = tileMapInfo.portalCount;
+         tileMap->npcCount = tileMapInfo.npcCount;
+         tileMap->flags = tileMapInfo.flags;
 
          // tiles
          tileCount = (i32)( tileMap->tilesX * tileMap->tilesY );
