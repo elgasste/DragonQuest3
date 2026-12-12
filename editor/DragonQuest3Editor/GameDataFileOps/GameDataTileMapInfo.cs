@@ -6,6 +6,8 @@ namespace DragonQuest3Editor.GameDataFileOps
    public struct GameDataTileMapInfo
    {
       public uint Id;
+      [MarshalAs( UnmanagedType.ByValTStr, SizeConst = 16 )]
+      public string Name;
       public uint TilesX;
       public uint TilesY;
       public uint PortalCount;
