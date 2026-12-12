@@ -106,6 +106,7 @@ namespace DragonQuest3Editor.GameDataFileOps
          int nextOffset = 4 + ( Unsafe.SizeOf<GameDataTileMapHeader>() * tileMaps.Length );
          for ( int i = 0; i < tileMaps.Length; i++ )
          {
+            tileMaps[i].Header.Id = tileMaps[i].Info.Id;
             tileMaps[i].Header.Offset = nextOffset;
 
             bytes = MemoryMarshal.AsBytes( MemoryMarshal.CreateReadOnlySpan( ref tileMaps[i].Header, 1 ) );

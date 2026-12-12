@@ -1,4 +1,6 @@
-﻿namespace DragonQuest3Editor.ViewModels
+﻿using DragonQuest3Editor.GameDataFileOps;
+
+namespace DragonQuest3Editor.ViewModels
 {
    public class TileViewModel : ViewModelBase
    {
@@ -21,6 +23,23 @@
       {
          get => _speed;
          set => SetProperty( ref _speed, value );
+      }
+
+      public TileViewModel( GameDataTile gameDataTile )
+      {
+         TextureIndex = gameDataTile.TextureIndex;
+         IsPassable = gameDataTile.IsPassable;
+         Speed = gameDataTile.Speed;
+      }
+
+      public GameDataTile GetGameDataTile()
+      {
+         return new GameDataTile
+         {
+            TextureIndex = TextureIndex,
+            IsPassable = IsPassable,
+            Speed = Speed
+         };
       }
    }
 }
