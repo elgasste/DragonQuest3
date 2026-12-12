@@ -21,9 +21,20 @@ typedef struct TileMapPortal_t
 }
 TileMapPortal_t;
 
+typedef struct MockTileMapInfo_t
+{
+   u32 id;
+   u32 tilesX;
+   u32 tilesY;
+   u32 portalCount;
+   u32 npcCount;
+   u32 flags;
+}
+MockTileMapInfo_t;
+
 typedef struct TileMap_t
 {
-   GameDataTileMapInfo_t info;
+   MockTileMapInfo_t info;
    Tile_t* tiles;
 }
 TileMap_t;
