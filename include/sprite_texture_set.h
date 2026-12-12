@@ -2,7 +2,8 @@
 #define DQ_SPRITE_TEXTURE_SET
 
 #include "common.h"
-#include "platform.h"
+
+#define SPRITE_TEXTURE_NAME_SIZE       8
 
 typedef struct GameData_t GameData_t;
 typedef struct MemArena_t MemArena_t;
