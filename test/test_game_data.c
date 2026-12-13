@@ -166,6 +166,21 @@ void test_GameData_Create_LoadsMetadataAndTileMapOffsets( void )
    TEST_ASSERT_EQUAL_UINT( 1, g_closeCount );
 }
 
+void test_GameData_Create_LoadsNonDefaultStartupDaylight( void )
+{
+   GameDataStartupInfo_t startupInfo = { 4, 12, 12, -2, -4, 7, 40, Direction_Down, True, 0.25f };
+   GameData_t* gameData;
+
+   WriteValidGameData();
+   memcpy( g_fileData + 96, &startupInfo, sizeof( startupInfo ) );
+   gameData = CreateGameData();
+
+   TEST_ASSERT_NOT_NULL( gameData );
+   TEST_ASSERT_TRUE( GameData_GetStartupInfo( gameData ).isAM );
+   TEST_ASSERT_EQUAL_FLOAT( 0.25f, GameData_GetStartupInfo( gameData ).daylightFactor );
+   GameData_Free( gameData, (MemArena_t*)1 );
+}
+
 void test_GameData_SetTileMapOffsets_ReplacesOffsetsAndCount( void )
 {
    GameDataTileMapHeader_t* offsets;
@@ -495,6 +510,7 @@ int main( void )
    RUN_TEST( test_GameData_GetStructSize_ReturnsNonZeroSize );
 
    RUN_TEST( test_GameData_Create_LoadsMetadataAndTileMapOffsets );
+   RUN_TEST( test_GameData_Create_LoadsNonDefaultStartupDaylight );
 
    RUN_TEST( test_GameData_SetTileMapOffsets_ReplacesOffsetsAndCount );
 

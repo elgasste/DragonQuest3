@@ -68,6 +68,7 @@ global u32 g_anchorTileSize;
 global u32 g_tileMapGetPortalCount;
 global TileMapPortal_t* g_testPortal;
 global u32 g_tileMapId;
+global u32 g_tileMapFlags;
 global u32 g_tileMapCenterEntityCount;
 global AnimationChain_t* g_animationChain;
 global r32 g_dayFilterIntensity;
@@ -402,13 +403,17 @@ TileMap_t* TileMap_CreateFromGameData( MemArena_t* memArena, GameData_t* gameDat
    g_tileMap->info.id = tileMapId;
    g_tileMap->info.tilesX = tileMapId;
    g_tileMap->info.tilesY = tileMapId;
-   g_tileMap->info.flags = 0;
+   g_tileMap->info.flags = g_tileMapFlags;
    g_tileMap->tiles = 0;
    return g_tileMap;
 }
 
 void TileMap_Free( TileMap_t* tileMap, MemArena_t* memArena )
 {
+   if ( tileMap == g_tileMap )
+   {
+      g_tileMap = 0;
+   }
    MemArena_FreeMem( memArena, tileMap );
    g_tileMapFreeCount++;
 }
@@ -627,6 +632,7 @@ void setUp( void )
    g_tileMapGetPortalCount = 0;
    g_testPortal = 0;
    g_tileMapId = 1;
+   g_tileMapFlags = 0;
    g_tileMapCenterEntityCount = 0;
    g_dayFilterIntensity = 1.0f;
    g_gameDataStartupInfo.playerCount = GAME_DATA_MAX_PLAYERS;
@@ -641,10 +647,6 @@ void setUp( void )
    g_gameDataStartupInfo.daylightFactor = 1.0f;
    g_gameDataHasTileMap = True;
    g_platformFatalErrorCount = 0;
-   if ( g_tileMap )
-   {
-      g_tileMap->info.flags = 0;
-   }
 }
 
 void test_Game_IncrementDaylightFactor_UsesFullDayIntensityAtHighDaylight( void )
@@ -817,6 +819,75 @@ void test_Game_Create_UsesStartupInfoForPlayersAndDayState( void )
    TEST_ASSERT_TRUE( Game_GetIsAM( game ) );
    TEST_ASSERT_EQUAL_FLOAT( 0.25f, Game_GetDaylightFactor( game ) );
 
+   Game_Free( game, (MemArena_t*)1 );
+}
+
+void test_Game_Create_AppliesStartupDaylightBeforeMovement( void )
+{
+   const r32 factors[] = { 0.0f, DAY_FACTOR_LOW_CUTOFF, 0.5f, DAY_FACTOR_HIGH_CUTOFF, 1.0f };
+   const r32 intensities[] = { 0.0f, 0.0f, 0.5f, 1.0f, 1.0f };
+   u32 i;
+
+   for ( i = 0; i < sizeof( factors ) / sizeof( factors[0] ); i++ )
+   {
+      Game_t* game;
+
+      g_gameDataStartupInfo.daylightFactor = factors[i];
+      g_gameDataStartupInfo.isAM = True;
+      game = CreateGame();
+
+      TEST_ASSERT_NOT_NULL( game );
+      TEST_ASSERT_EQUAL_FLOAT( factors[i], Game_GetDaylightFactor( game ) );
+      TEST_ASSERT_TRUE( Game_GetIsAM( game ) );
+      TEST_ASSERT_FLOAT_WITHIN( 0.000001f, intensities[i], Display_GetDayFilterIntensity( Game_GetDisplay( game ) ) );
+
+      Game_Run( game );
+      TEST_ASSERT_EQUAL_FLOAT( factors[i], Game_GetDaylightFactor( game ) );
+      TEST_ASSERT_FLOAT_WITHIN( 0.000001f, intensities[i], Display_GetDayFilterIntensity( Game_GetDisplay( game ) ) );
+      Game_Free( game, (MemArena_t*)1 );
+   }
+}
+
+void test_Game_Create_AppliesUndergroundMinimumToStartupDaylight( void )
+{
+   Game_t* game;
+
+   g_gameDataStartupInfo.daylightFactor = 0.0f;
+   g_tileMapFlags = TILEMAP_IS_UNDERGROUND;
+   game = CreateGame();
+
+   TEST_ASSERT_EQUAL_FLOAT( 0.0f, Game_GetDaylightFactor( game ) );
+   TEST_ASSERT_EQUAL_FLOAT( DAY_FACTOR_UNDERGROUND_THRESHOLD, Display_GetDayFilterIntensity( Game_GetDisplay( game ) ) );
+   Game_Free( game, (MemArena_t*)1 );
+}
+
+void test_Game_EnterPortal_UpdatesDaylightForDestinationMap( void )
+{
+   Game_t* game;
+   TileMapPortal_t portal = { 20, 2, 24, Direction_Up };
+   Animation_t* animation;
+
+   g_gameDataStartupInfo.daylightFactor = 0.0f;
+   game = CreateGame();
+   g_testPortal = &portal;
+   g_tileMapFlags = TILEMAP_IS_UNDERGROUND;
+   Game_OnPlayerTileIndexChanged( game, 20 );
+   animation = &g_animationChain->animations[0];
+   animation->finishedCallback( animation->callbackData1, animation->callbackData2 );
+
+   TEST_ASSERT_EQUAL_UINT( 2, TileMap_GetId( Game_GetTileMap( game ) ) );
+   TEST_ASSERT_EQUAL_FLOAT( 0.0f, Game_GetDaylightFactor( game ) );
+   TEST_ASSERT_EQUAL_FLOAT( DAY_FACTOR_UNDERGROUND_THRESHOLD, Display_GetDayFilterIntensity( Game_GetDisplay( game ) ) );
+
+   portal.destinationTileMapId = 1;
+   g_tileMapFlags = 0;
+   Game_OnPlayerTileIndexChanged( game, 20 );
+   animation = &g_animationChain->animations[0];
+   animation->finishedCallback( animation->callbackData1, animation->callbackData2 );
+
+   TEST_ASSERT_EQUAL_UINT( 1, TileMap_GetId( Game_GetTileMap( game ) ) );
+   TEST_ASSERT_EQUAL_FLOAT( 0.0f, Game_GetDaylightFactor( game ) );
+   TEST_ASSERT_EQUAL_FLOAT( 0.0f, Display_GetDayFilterIntensity( Game_GetDisplay( game ) ) );
    Game_Free( game, (MemArena_t*)1 );
 }
 
@@ -1074,6 +1145,8 @@ int main( void )
    RUN_TEST( test_Game_Create_InitializesPlayerOrder );
    RUN_TEST( test_Game_Create_InitializesDependenciesAndDefaultState );
    RUN_TEST( test_Game_Create_UsesStartupInfoForPlayersAndDayState );
+   RUN_TEST( test_Game_Create_AppliesStartupDaylightBeforeMovement );
+   RUN_TEST( test_Game_Create_AppliesUndergroundMinimumToStartupDaylight );
    RUN_TEST( test_Game_Create_InvalidStartTileMapCleansUpAndReturnsNull );
    
    RUN_TEST( test_Game_IncrementDaylightFactor_ChangesByOneFrame );
@@ -1095,6 +1168,7 @@ int main( void )
    RUN_TEST( test_Game_OnPlayerTileIndexChanged_DoesNothingWhenNoPortal );
    RUN_TEST( test_Game_OnPlayerTileIndexChanged_EntersPortalWhenPresentAndMapIsUnchanged );
    RUN_TEST( test_Game_OnPlayerTileIndexChanged_EntersPortalWhenPresentAndMapChanges );
+   RUN_TEST( test_Game_EnterPortal_UpdatesDaylightForDestinationMap );
 
    return UNITY_END();
 }
