@@ -1,6 +1,6 @@
-﻿using DragonQuest3Editor.GameDataFileOps;
+﻿using DragonQuest3Editor.Enums;
+using DragonQuest3Editor.GameDataFileOps;
 using System.Collections.ObjectModel;
-using System.Linq;
 
 namespace DragonQuest3Editor.ViewModels
 {
@@ -72,11 +72,16 @@ namespace DragonQuest3Editor.ViewModels
       public uint StartTileMapTileIndex
       {
          get => _startTileMapTileIndex;
-         set => SetProperty( ref _startTileMapTileIndex, value );
+         set
+         {
+            var tileCount = SelectedStartTileMap is not null ? SelectedStartTileMap.TilesX * SelectedStartTileMap.TilesY : 0;
+            var clampedValue = tileCount > 0 ? Math.Min( value, tileCount - 1 ) : 0;
+            SetProperty( ref _startTileMapTileIndex, clampedValue );
+         }
       }
 
-      private int _startPlayerDirection;
-      public int StartPlayerDirection
+      private Direction _startPlayerDirection;
+      public Direction StartPlayerDirection
       {
          get => _startPlayerDirection;
          set => SetProperty( ref _startPlayerDirection, value );
@@ -107,7 +112,7 @@ namespace DragonQuest3Editor.ViewModels
          PlayerSpriteOffsetY = gameDataStartupInfo.PlayerSpriteOffsetY;
          SelectedStartTileMap = TileMapViewModels.FirstOrDefault( vm => vm.Id == gameDataStartupInfo.StartTileMapId );
          StartTileMapTileIndex = gameDataStartupInfo.StartTileMapTileIndex;
-         StartPlayerDirection = gameDataStartupInfo.StartPlayerDirection;
+         StartPlayerDirection = (Direction)gameDataStartupInfo.StartPlayerDirection;
          IsAM = gameDataStartupInfo.IsAM;
          DaylightFactor = gameDataStartupInfo.DaylightFactor;
       }
@@ -123,7 +128,7 @@ namespace DragonQuest3Editor.ViewModels
             PlayerSpriteOffsetY = PlayerSpriteOffsetY,
             StartTileMapId = SelectedStartTileMap?.Id ?? 0,
             StartTileMapTileIndex = StartTileMapTileIndex,
-            StartPlayerDirection = StartPlayerDirection,
+            StartPlayerDirection = (int)StartPlayerDirection,
             IsAM = IsAM,
             DaylightFactor = DaylightFactor
          };
