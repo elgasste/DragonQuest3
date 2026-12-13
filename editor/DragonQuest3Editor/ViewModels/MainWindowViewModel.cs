@@ -57,8 +57,17 @@ namespace DragonQuest3Editor.ViewModels
 
          _tileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
-         StartupInfoViewModel = new StartupInfoViewModel( _gameData.StartupInfo );
+         LoadTileMapViewModels();
+         StartupInfoViewModel = new StartupInfoViewModel( _gameData.StartupInfo, TileMapViewModels );
          LoadViewModels();
+      }
+
+      private void LoadTileMapViewModels()
+      {
+         for ( int i = 0; i < _gameData.TileMaps.Length; i++ )
+         {
+            TileMapViewModels.Add( new TileMapViewModel( _gameData.TileMaps[i] ) );
+         }
       }
 
       private void LoadViewModels()
@@ -71,11 +80,6 @@ namespace DragonQuest3Editor.ViewModels
          for ( int i = 0; i < _gameData.ActiveSpriteTextureSet.Header.TextureCount; i++ )
          {
             ActiveSpriteViewModels.Add( new ActiveSpriteViewModel( _activeSpriteTextureSet, i ) );
-         }
-
-         for ( int i = 0; i < _gameData.TileMaps.Length; i++ )
-         {
-            TileMapViewModels.Add( new TileMapViewModel( _gameData.TileMaps[i] ) );
          }
 
          SelectedTileTexture = TileTextureViewModels.FirstOrDefault();

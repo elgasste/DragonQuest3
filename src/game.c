@@ -269,6 +269,7 @@ internal b32 Game_InitFromGameData( Game_t* game )
    game->tileMap = TileMap_CreateFromGameData( game->memArena, game->gameData, game->activeSpriteTextureSet, startupInfo.startTileMapId, TileTextureSet_GetTileSize( game->tileTextureSet ) );
    game->isAM = startupInfo.isAM;
    game->daylightFactor = startupInfo.daylightFactor;
+   Game_UpdateDayFilterIntensity( game );
    game->playerCount = startupInfo.playerCount;
    game->players = (Player_t*)MemArena_AllocMem( game->memArena, Player_GetStructSize() * game->playerCount );
 
@@ -344,6 +345,7 @@ internal void Game_EnterPortal( Game_t* game, TileMapPortal_t* portal )
    {
       TileMap_Free( game->tileMap, game->memArena );
       game->tileMap = TileMap_CreateFromGameData( game->memArena, game->gameData, game->activeSpriteTextureSet, destinationTileMapId, TileTextureSet_GetTileSize( game->tileTextureSet ) );
+      Game_UpdateDayFilterIntensity( game );
    }
 
    for ( i = 0; i < game->playerCount; i++ )

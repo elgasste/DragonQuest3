@@ -4,8 +4,22 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DragonQuest3Editor.Views"
+        xmlns:enums="clr-namespace:DragonQuest3Editor.Enums"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         mc:Ignorable="d"
         Title="MainWindow" Height="960" Width="1280">
+   <Window.Resources>
+      <x:Array x:Key="DirectionValues" Type="{x:Type enums:Direction}">
+         <enums:Direction>Left</enums:Direction>
+         <enums:Direction>Up</enums:Direction>
+         <enums:Direction>Right</enums:Direction>
+         <enums:Direction>Down</enums:Direction>
+      </x:Array>
+      <x:Array x:Key="BooleanValues" Type="{x:Type sys:Boolean}">
+         <sys:Boolean>True</sys:Boolean>
+         <sys:Boolean>False</sys:Boolean>
+      </x:Array>
+   </Window.Resources>
    <DockPanel>
       <Menu DockPanel.Dock="Top">
          <MenuItem Header="_File">
@@ -16,6 +30,62 @@
       <Grid>
          <TabControl>
             <TabItem Header="Startup Data">
+               <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <StackPanel Margin="16" DataContext="{Binding StartupInfoViewModel}" MaxWidth="400">
+                     <Grid>
+                        <Grid.ColumnDefinitions>
+                           <ColumnDefinition Width="160" />
+                           <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Player Count" VerticalAlignment="Center" Margin="2" />
+                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding PlayerCount, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Player Sprite Size X" VerticalAlignment="Center" Margin="2" />
+                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding PlayerSpriteSizeX, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Player Sprite Size Y" VerticalAlignment="Center" Margin="2" />
+                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding PlayerSpriteSizeY, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Player Sprite Offset X" VerticalAlignment="Center" Margin="2" />
+                        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding PlayerSpriteOffsetX, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Player Sprite Offset Y" VerticalAlignment="Center" Margin="2" />
+                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding PlayerSpriteOffsetY, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Start Tile Map" VerticalAlignment="Center" Margin="2" />
+                        <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding TileMapViewModels}" SelectedItem="{Binding SelectedStartTileMap, Mode=TwoWay}" DisplayMemberPath="Name" Margin="2" />
+
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Start Tile Map Tile Index" VerticalAlignment="Center" Margin="2" />
+                        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding StartTileMapTileIndex, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Start Player Direction" VerticalAlignment="Center" Margin="2" />
+                        <ComboBox Grid.Row="7" Grid.Column="1" ItemsSource="{Binding Source={StaticResource DirectionValues}}" SelectedItem="{Binding StartPlayerDirection, Mode=TwoWay}" Margin="2" />
+
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Is AM" VerticalAlignment="Center" Margin="2" />
+                        <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding Source={StaticResource BooleanValues}}" SelectedItem="{Binding IsAM, Mode=TwoWay}" Margin="2" />
+
+                        <TextBlock Grid.Row="9" Grid.Column="0" Text="Daylight Factor" VerticalAlignment="Center" Margin="2" />
+                        <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding DaylightFactor, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="2" />
+
+                        <TextBlock Grid.Row="10" Grid.Column="0" Text="" VerticalAlignment="Center" Margin="2" />
+                        <Slider Grid.Row="10" Grid.Column="1" Minimum="0.0" Maximum="1.0" Value="{Binding DaylightFactor, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.05" IsSnapToTickEnabled="False" Margin="2" />
+                     </Grid>
+                  </StackPanel>
+               </ScrollViewer>
             </TabItem>
 
             <TabItem Header="Tile Maps">
