@@ -8,7 +8,11 @@ namespace DragonQuest3Editor.ViewModels
       public uint PlayerCount
       {
          get => _playerCount;
-         set => SetProperty( ref _playerCount, value );
+         set
+         {
+            var clampedValue = Math.Clamp( value, 1, Constants.MaxPlayers );
+            SetProperty( ref _playerCount, clampedValue );
+         }
       }
 
       private int _playerSpriteSizeX;
