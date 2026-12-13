@@ -98,7 +98,11 @@ namespace DragonQuest3Editor.ViewModels
       public float DaylightFactor
       {
          get => _daylightFactor;
-         set => SetProperty( ref _daylightFactor, value );
+         set
+         {
+            var clampedValue = Math.Clamp( value, 0.0f, 1.0f );
+            SetProperty( ref _daylightFactor, clampedValue );
+         }
       }
 
       public StartupInfoViewModel( GameDataStartupInfo gameDataStartupInfo, ObservableCollection<TileMapViewModel> tileMapViewModels )

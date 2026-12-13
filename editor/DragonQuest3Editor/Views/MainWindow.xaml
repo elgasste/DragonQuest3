@@ -48,6 +48,7 @@
                            <RowDefinition Height="Auto" />
                            <RowDefinition Height="Auto" />
                            <RowDefinition Height="Auto" />
+                           <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Player Count" VerticalAlignment="Center" Margin="2" />
@@ -78,7 +79,10 @@
                         <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding Source={StaticResource BooleanValues}}" SelectedItem="{Binding IsAM, Mode=TwoWay}" Margin="2" />
 
                         <TextBlock Grid.Row="9" Grid.Column="0" Text="Daylight Factor" VerticalAlignment="Center" Margin="2" />
-                        <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding DaylightFactor, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+                        <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding DaylightFactor, UpdateSourceTrigger=PropertyChanged, StringFormat=F2}" Margin="2" />
+
+                        <TextBlock Grid.Row="10" Grid.Column="0" Text="" VerticalAlignment="Center" Margin="2" />
+                        <Slider Grid.Row="10" Grid.Column="1" Minimum="0.0" Maximum="1.0" Value="{Binding DaylightFactor, UpdateSourceTrigger=PropertyChanged}" TickFrequency="0.05" IsSnapToTickEnabled="False" Margin="2" />
                      </Grid>
                   </StackPanel>
                </ScrollViewer>
