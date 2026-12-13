@@ -51,8 +51,8 @@
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="Player Sprite Offset Y" VerticalAlignment="Center" Margin="2" />
                         <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding PlayerSpriteOffsetY, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
 
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Start Tile Map Id" VerticalAlignment="Center" Margin="2" />
-                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding StartTileMapId, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Start Tile Map" VerticalAlignment="Center" Margin="2" />
+                        <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding TileMapViewModels}" SelectedItem="{Binding SelectedStartTileMap, Mode=TwoWay}" DisplayMemberPath="Name" Margin="2" />
 
                         <TextBlock Grid.Row="6" Grid.Column="0" Text="Start Tile Map Tile Index" VerticalAlignment="Center" Margin="2" />
                         <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding StartTileMapTileIndex, UpdateSourceTrigger=PropertyChanged}" Margin="2" />

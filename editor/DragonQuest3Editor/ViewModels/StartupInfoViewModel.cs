@@ -1,4 +1,6 @@
 ﻿using DragonQuest3Editor.GameDataFileOps;
+using System.Collections.ObjectModel;
+using System.Linq;
 
 namespace DragonQuest3Editor.ViewModels
 {
@@ -51,11 +53,19 @@ namespace DragonQuest3Editor.ViewModels
          set => SetProperty( ref _playerSpriteOffsetY, value );
       }
 
-      private uint _startTileMapId;
-      public uint StartTileMapId
+      public ObservableCollection<TileMapViewModel> TileMapViewModels { get; }
+
+      private TileMapViewModel? _selectedStartTileMap;
+      public TileMapViewModel? SelectedStartTileMap
       {
-         get => _startTileMapId;
-         set => SetProperty( ref _startTileMapId, value );
+         get => _selectedStartTileMap;
+         set
+         {
+            if ( SetProperty( ref _selectedStartTileMap, value ) )
+            {
+               StartTileMapTileIndex = 0;
+            }
+         }
       }
 
       private uint _startTileMapTileIndex;
@@ -86,14 +96,16 @@ namespace DragonQuest3Editor.ViewModels
          set => SetProperty( ref _daylightFactor, value );
       }
 
-      public StartupInfoViewModel( GameDataStartupInfo gameDataStartupInfo )
+      public StartupInfoViewModel( GameDataStartupInfo gameDataStartupInfo, ObservableCollection<TileMapViewModel> tileMapViewModels )
       {
+         TileMapViewModels = tileMapViewModels;
+
          PlayerCount = gameDataStartupInfo.PlayerCount;
          PlayerSpriteSizeX = gameDataStartupInfo.PlayerSpriteSizeX;
          PlayerSpriteSizeY = gameDataStartupInfo.PlayerSpriteSizeY;
          PlayerSpriteOffsetX = gameDataStartupInfo.PlayerSpriteOffsetX;
          PlayerSpriteOffsetY = gameDataStartupInfo.PlayerSpriteOffsetY;
-         StartTileMapId = gameDataStartupInfo.StartTileMapId;
+         SelectedStartTileMap = TileMapViewModels.FirstOrDefault( vm => vm.Id == gameDataStartupInfo.StartTileMapId );
          StartTileMapTileIndex = gameDataStartupInfo.StartTileMapTileIndex;
          StartPlayerDirection = gameDataStartupInfo.StartPlayerDirection;
          IsAM = gameDataStartupInfo.IsAM;
@@ -109,7 +121,7 @@ namespace DragonQuest3Editor.ViewModels
             PlayerSpriteSizeY = PlayerSpriteSizeY,
             PlayerSpriteOffsetX = PlayerSpriteOffsetX,
             PlayerSpriteOffsetY = PlayerSpriteOffsetY,
-            StartTileMapId = StartTileMapId,
+            StartTileMapId = SelectedStartTileMap?.Id ?? 0,
             StartTileMapTileIndex = StartTileMapTileIndex,
             StartPlayerDirection = StartPlayerDirection,
             IsAM = IsAM,
