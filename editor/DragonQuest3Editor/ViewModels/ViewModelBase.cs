@@ -22,13 +22,22 @@ namespace DragonQuest3Editor.ViewModels
 
       protected bool SetProperty<T>( ref T property, T newValue, [CallerMemberName] string? propertyName = null )
       {
+         return SetProperty( ref property, newValue, true, propertyName );
+      }
+
+      protected bool SetProperty<T>( ref T property, T newValue, bool affectsDirtyFlag, [CallerMemberName] string? propertyName = null )
+      {
          if (Equals(property, newValue))
          {
             return false;
          }
          property = newValue;
          OnPropertyChanged(propertyName);
-         AnyPropertyChanged?.Invoke(this, EventArgs.Empty);
+
+         if (affectsDirtyFlag)
+         {
+            AnyPropertyChanged?.Invoke(this, EventArgs.Empty);
+         }
          return true;
       }
    }

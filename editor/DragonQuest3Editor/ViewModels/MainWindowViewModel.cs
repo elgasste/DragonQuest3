@@ -30,14 +30,14 @@ namespace DragonQuest3Editor.ViewModels
       public TileTextureViewModel? SelectedTileTexture
       {
          get => _selectedTileTexture;
-         set => SetProperty( ref _selectedTileTexture, value );
+         set => SetProperty( ref _selectedTileTexture, value, false );
       }
 
       private ActiveSpriteViewModel? _selectedActiveSprite;
       public ActiveSpriteViewModel? SelectedActiveSprite
       {
          get => _selectedActiveSprite;
-         set => SetProperty( ref _selectedActiveSprite, value );
+         set => SetProperty( ref _selectedActiveSprite, value, false );
       }
 
       public MainWindowViewModel()
