@@ -19,14 +19,22 @@ namespace DragonQuest3Editor.ViewModels
       public int PlayerSpriteSizeX
       {
          get => _playerSpriteSizeX;
-         set => SetProperty( ref _playerSpriteSizeX, value );
+         set
+         {
+            var clampedValue = Math.Clamp( value, 1, (int)Constants.SpriteFrameSize );
+            SetProperty( ref _playerSpriteSizeX, clampedValue );
+         }
       }
 
       private int _playerSpriteSizeY;
       public int PlayerSpriteSizeY
       {
          get => _playerSpriteSizeY;
-         set => SetProperty( ref _playerSpriteSizeY, value );
+         set
+         {
+            var clampedValue = Math.Clamp( value, 1, (int)Constants.SpriteFrameSize );
+            SetProperty( ref _playerSpriteSizeY, clampedValue );
+         }
       }
 
       private int _playerSpriteOffsetX;
