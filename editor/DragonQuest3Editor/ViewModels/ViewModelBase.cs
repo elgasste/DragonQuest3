@@ -5,6 +5,8 @@ namespace DragonQuest3Editor.ViewModels
 {
    public abstract class ViewModelBase : INotifyPropertyChanged
    {
+      public static event EventHandler? AnyPropertyChanged;
+
       public event PropertyChangedEventHandler? PropertyChanged;
 
       protected void OnPropertyChanged( string? propertyName )
@@ -26,6 +28,7 @@ namespace DragonQuest3Editor.ViewModels
          }
          property = newValue;
          OnPropertyChanged(propertyName);
+         AnyPropertyChanged?.Invoke(this, EventArgs.Empty);
          return true;
       }
    }

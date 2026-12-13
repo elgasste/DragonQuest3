@@ -19,6 +19,13 @@ namespace DragonQuest3Editor.ViewModels
       public ObservableCollection<ActiveSpriteViewModel> ActiveSpriteViewModels { get; } = [];
       public ObservableCollection<TileMapViewModel> TileMapViewModels { get; } = [];
 
+      private bool _isDirty;
+      public bool IsDirty
+      {
+         get => _isDirty;
+         private set => SetProperty( ref _isDirty, value );
+      }
+
       private TileTextureViewModel? _selectedTileTexture;
       public TileTextureViewModel? SelectedTileTexture
       {
@@ -60,6 +67,13 @@ namespace DragonQuest3Editor.ViewModels
          LoadTileMapViewModels();
          StartupInfoViewModel = new StartupInfoViewModel( _gameData.StartupInfo, TileMapViewModels );
          LoadViewModels();
+
+         AnyPropertyChanged += OnAnyPropertyChanged;
+      }
+
+      private void OnAnyPropertyChanged( object? sender, EventArgs e )
+      {
+         IsDirty = true;
       }
 
       private void LoadTileMapViewModels()
@@ -86,7 +100,7 @@ namespace DragonQuest3Editor.ViewModels
          SelectedActiveSprite = ActiveSpriteViewModels.FirstOrDefault();
       }
 
-      private void SaveGameData()
+      public void SaveGameData()
       {
          _gameData.StartupInfo = StartupInfoViewModel.GetGameDataStartupInfo();
          _gameData.TileTextureSet = _tileTextureSet.GetGameDataTileTextureSet();
@@ -96,6 +110,7 @@ namespace DragonQuest3Editor.ViewModels
          if ( GameDataWriter.WriteToFile( ref _gameData, Constants.GameDataFilePath ) )
          {
             MessageBox.Show( "Game data saved successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information );
+            IsDirty = false;
          }
       }
 
