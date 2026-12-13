@@ -15,6 +15,10 @@
          <enums:Direction>Right</enums:Direction>
          <enums:Direction>Down</enums:Direction>
       </x:Array>
+      <x:Array x:Key="BooleanValues" Type="{x:Type sys:Boolean}">
+         <sys:Boolean>True</sys:Boolean>
+         <sys:Boolean>False</sys:Boolean>
+      </x:Array>
    </Window.Resources>
    <DockPanel>
       <Menu DockPanel.Dock="Top">
@@ -71,7 +75,7 @@
                         <ComboBox Grid.Row="7" Grid.Column="1" ItemsSource="{Binding Source={StaticResource DirectionValues}}" SelectedItem="{Binding StartPlayerDirection, Mode=TwoWay}" Margin="2" />
 
                         <TextBlock Grid.Row="8" Grid.Column="0" Text="Is AM" VerticalAlignment="Center" Margin="2" />
-                        <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding IsAM, UpdateSourceTrigger=PropertyChanged}" Margin="2" />
+                        <ComboBox Grid.Row="8" Grid.Column="1" ItemsSource="{Binding Source={StaticResource BooleanValues}}" SelectedItem="{Binding IsAM, Mode=TwoWay}" Margin="2" />
 
                         <TextBlock Grid.Row="9" Grid.Column="0" Text="Daylight Factor" VerticalAlignment="Center" Margin="2" />
                         <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding DaylightFactor, UpdateSourceTrigger=PropertyChanged}" Margin="2" />

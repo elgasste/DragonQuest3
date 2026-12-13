@@ -87,8 +87,8 @@ namespace DragonQuest3Editor.ViewModels
          set => SetProperty( ref _startPlayerDirection, value );
       }
 
-      private int _isAM;
-      public int IsAM
+      private bool _isAM;
+      public bool IsAM
       {
          get => _isAM;
          set => SetProperty( ref _isAM, value );
@@ -113,7 +113,7 @@ namespace DragonQuest3Editor.ViewModels
          SelectedStartTileMap = TileMapViewModels.FirstOrDefault( vm => vm.Id == gameDataStartupInfo.StartTileMapId );
          StartTileMapTileIndex = gameDataStartupInfo.StartTileMapTileIndex;
          StartPlayerDirection = (Direction)gameDataStartupInfo.StartPlayerDirection;
-         IsAM = gameDataStartupInfo.IsAM;
+         IsAM = gameDataStartupInfo.IsAM != 0;
          DaylightFactor = gameDataStartupInfo.DaylightFactor;
       }
 
@@ -129,7 +129,7 @@ namespace DragonQuest3Editor.ViewModels
             StartTileMapId = SelectedStartTileMap?.Id ?? 0,
             StartTileMapTileIndex = StartTileMapTileIndex,
             StartPlayerDirection = (int)StartPlayerDirection,
-            IsAM = IsAM,
+            IsAM = IsAM ? 1 : 0,
             DaylightFactor = DaylightFactor
          };
 
