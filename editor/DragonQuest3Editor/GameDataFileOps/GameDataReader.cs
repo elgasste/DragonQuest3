@@ -163,13 +163,9 @@ namespace DragonQuest3Editor.GameDataFileOps
          {
             throw new InvalidDataException( "Game data file contains an active sprite texture set with an invalid texture count" );
          }
-         if ( gameData.ActiveSpriteTextureSet.Header.FrameCount < 1 )
+         if ( gameData.ActiveSpriteTextureSet.Header.FrameCount != Constants.ActiveSpriteFrameCount )
          {
             throw new InvalidDataException( "Game data file contains an active sprite texture set with an invalid frame count" );
-         }
-         if ( gameData.ActiveSpriteTextureSet.Header.TextureCount % ( gameData.ActiveSpriteTextureSet.Header.FrameCount * 4 ) != 0 )
-         {
-            throw new InvalidDataException( "Game data file contains an active sprite texture set with a texture count that does not match the frame count" );
          }
 
          var pixelsPerTexture = gameData.ActiveSpriteTextureSet.Header.FrameCount * 4 *

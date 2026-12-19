@@ -17,8 +17,8 @@ namespace DragonQuest3Editor
       public const byte GameDataLatestVersionMaint = 1;
 
       public const uint TileSize = 16;
-      public const uint SpriteFrameSize = 16;
 
+      public const uint ActiveSpriteFrameCount = 2;
       public const int ActiveSpriteNameLength = 8;
       public const int TileMapNameLength = 16;
 
@@ -27,6 +27,7 @@ namespace DragonQuest3Editor
 
       public const uint MaxPlayers = 4;
 
+      public const uint SpriteFrameSize = 16;
       public const int SpriteHitBoxSize = 12;
       public const int SpriteOffsetX = -2;
       public const int SpriteOffsetY = -4;
