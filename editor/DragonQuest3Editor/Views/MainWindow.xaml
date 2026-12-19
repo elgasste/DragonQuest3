@@ -93,23 +93,24 @@
             </TabItem>
 
             <TabItem Header="Tile Textures">
-               <ScrollViewer VerticalScrollBarVisibility="Auto">
-                  <ListBox ItemsSource="{Binding TileTextureViewModels}"
-                           SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
-                           BorderThickness="0"
-                           Background="Transparent">
-                     <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate>
-                           <WrapPanel />
-                        </ItemsPanelTemplate>
-                     </ListBox.ItemsPanel>
-                     <ListBox.ItemTemplate>
-                        <DataTemplate>
-                           <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
-                        </DataTemplate>
-                     </ListBox.ItemTemplate>
-                  </ListBox>
-               </ScrollViewer>
+               <ListBox ItemsSource="{Binding TileTextureViewModels}"
+                        SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
+                        BorderThickness="0"
+                        Background="Transparent"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto"
+                        HorizontalContentAlignment="Stretch">
+                  <ListBox.ItemsPanel>
+                     <ItemsPanelTemplate>
+                        <WrapPanel HorizontalAlignment="Stretch" />
+                     </ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                     <DataTemplate>
+                        <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
+                     </DataTemplate>
+                  </ListBox.ItemTemplate>
+               </ListBox>
             </TabItem>
 
             <TabItem Header="Active Sprite Textures">
