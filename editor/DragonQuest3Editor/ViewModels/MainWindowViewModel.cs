@@ -86,12 +86,12 @@ namespace DragonQuest3Editor.ViewModels
 
       private void LoadViewModels()
       {
-         for ( int i = 0; i < _gameData.TileTextureSet.Header.TextureCount; i++ )
+         for ( int i = 0; i < _tileTextureSet.TileBitmaps.Count; i++ )
          {
             TileTextureViewModels.Add( new TileTextureViewModel( _tileTextureSet, i ) );
          }
 
-         for ( int i = 0; i < _gameData.ActiveSpriteTextureSet.Header.TextureCount; i++ )
+         for ( int i = 0; i < _activeSpriteTextureSet.SpriteTextures.Count; i++ )
          {
             ActiveSpriteViewModels.Add( new ActiveSpriteViewModel( _activeSpriteTextureSet, i ) );
          }
