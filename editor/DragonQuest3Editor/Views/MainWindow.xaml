@@ -90,6 +90,20 @@
             </TabItem>
 
             <TabItem Header="Tile Maps">
+               <Grid>
+                  <Grid.RowDefinitions>
+                     <RowDefinition Height="Auto" />
+                     <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+
+                  <ComboBox Grid.Row="0"
+                            Margin="8"
+                            HorizontalAlignment="Left"
+                            Width="200"
+                            ItemsSource="{Binding TileMapViewModels}"
+                            SelectedItem="{Binding SelectedTileMap, Mode=TwoWay}"
+                            DisplayMemberPath="Name" />
+               </Grid>
             </TabItem>
 
             <TabItem Header="Tile Textures">
