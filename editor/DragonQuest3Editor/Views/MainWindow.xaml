@@ -20,6 +20,27 @@
          <sys:Boolean>True</sys:Boolean>
          <sys:Boolean>False</sys:Boolean>
       </x:Array>
+      <Style x:Key="TileTextureListBoxStyle" TargetType="ListBox">
+         <Setter Property="BorderThickness" Value="0" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+         <Setter Property="ItemsPanel">
+            <Setter.Value>
+               <ItemsPanelTemplate>
+                  <WrapPanel HorizontalAlignment="Stretch" />
+               </ItemsPanelTemplate>
+            </Setter.Value>
+         </Setter>
+         <Setter Property="ItemTemplate">
+            <Setter.Value>
+               <DataTemplate>
+                  <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
+               </DataTemplate>
+            </Setter.Value>
+         </Setter>
+      </Style>
    </Window.Resources>
    <DockPanel>
       <Menu DockPanel.Dock="Top">
@@ -91,40 +112,29 @@
 
             <TabItem Header="Tile Maps">
                <Grid>
-                  <Grid.RowDefinitions>
-                     <RowDefinition Height="Auto" />
-                     <RowDefinition Height="*" />
-                  </Grid.RowDefinitions>
+                  <Grid.ColumnDefinitions>
+                     <ColumnDefinition Width="200" />
+                     <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
 
-                  <ComboBox Grid.Row="0"
+                  <ComboBox Grid.Column="0"
                             Margin="8"
-                            HorizontalAlignment="Left"
-                            Width="200"
+                            VerticalAlignment="Top"
                             ItemsSource="{Binding TileMapViewModels}"
                             SelectedItem="{Binding SelectedTileMap, Mode=TwoWay}"
                             DisplayMemberPath="Name" />
+
+                  <ListBox Grid.Column="1"
+                           Margin="8"
+                           ItemsSource="{Binding TileTextureViewModels}"
+                           Style="{StaticResource TileTextureListBoxStyle}" />
                </Grid>
             </TabItem>
 
             <TabItem Header="Tile Textures">
                <ListBox ItemsSource="{Binding TileTextureViewModels}"
                         SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
-                        BorderThickness="0"
-                        Background="Transparent"
-                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        HorizontalContentAlignment="Stretch">
-                  <ListBox.ItemsPanel>
-                     <ItemsPanelTemplate>
-                        <WrapPanel HorizontalAlignment="Stretch" />
-                     </ItemsPanelTemplate>
-                  </ListBox.ItemsPanel>
-                  <ListBox.ItemTemplate>
-                     <DataTemplate>
-                        <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
-                     </DataTemplate>
-                  </ListBox.ItemTemplate>
-               </ListBox>
+                        Style="{StaticResource TileTextureListBoxStyle}" />
             </TabItem>
 
             <TabItem Header="Active Sprite Textures">
