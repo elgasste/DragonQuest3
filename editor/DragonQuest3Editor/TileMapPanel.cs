@@ -203,7 +203,7 @@ namespace DragonQuest3Editor
          InvalidateVisual();
       }
 
-      private void SetZoomLevel( double zoomFactorDelta )
+      private void SetZoomLevel( double zoomFactorDelta, Point mousePos )
       {
          if ( _isAnimatingZooming )
          {
@@ -211,19 +211,40 @@ namespace DragonQuest3Editor
          }
 
          _isAnimatingZooming = true;
-         double zoomFactor = Math.Clamp( Zoom + zoomFactorDelta, 0.2, 5 );
 
-         var zoomLevelAnimation = new DoubleAnimation( zoomFactor, _zoomAnimationDuration )
+         double oldZoom = Zoom;
+         double newZoom = Math.Clamp( oldZoom + zoomFactorDelta, 0.2, 5 );
+
+         // Keep the point under the mouse fixed on screen as we zoom:
+         // local = screen/zoom - offset, so solve for the offset that keeps
+         // local constant between the old and new zoom levels.
+         Vector newOffset = Offset + (Vector)mousePos * ( 1.0 / newZoom - 1.0 / oldZoom );
+
+         var zoomLevelAnimation = new DoubleAnimation( newZoom, _zoomAnimationDuration )
+         {
+            EasingFunction = _zoomAnimationEase
+         };
+
+         var offsetAnimation = new VectorAnimation( newOffset, _zoomAnimationDuration )
          {
             EasingFunction = _zoomAnimationEase
          };
 
          zoomLevelAnimation.Completed += OnAnimationComplete;
          BeginAnimation( ZoomProperty, zoomLevelAnimation );
+         BeginAnimation( OffsetProperty, offsetAnimation );
 
          void OnAnimationComplete( object? sender, EventArgs e )
          {
             _isAnimatingZooming = false;
+
+            // Detach the animations so the properties revert to being driven by
+            // plain SetValue calls (e.g. from panning) instead of being
+            // permanently held by the completed animation clocks.
+            BeginAnimation( ZoomProperty, null );
+            BeginAnimation( OffsetProperty, null );
+            Zoom = newZoom;
+            Offset = newOffset;
          }
       }
 
@@ -271,7 +292,7 @@ namespace DragonQuest3Editor
          if ( Keyboard.Modifiers.HasFlag( ModifierKeys.Control ) )
          {
             double delta = e.Delta > 0 ? 1 : -1;
-            SetZoomLevel( delta );
+            SetZoomLevel( delta, e.GetPosition( this ) );
          }
       }
 
