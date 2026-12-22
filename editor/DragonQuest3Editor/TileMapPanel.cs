@@ -309,7 +309,7 @@ namespace DragonQuest3Editor
          }
 
          var mousePos = e.GetPosition( this );
-         var mapRect = new Rect( Offset.X * Zoom, Offset.Y * Zoom, _overlayBitmap.Width, _overlayBitmap.Height );
+         var mapRect = new Rect( Offset.X * Zoom, Offset.Y * Zoom, _overlayBitmap.Width * Zoom, _overlayBitmap.Height * Zoom );
 
          if ( mapRect.Contains( mousePos ) )
          {
