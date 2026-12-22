@@ -171,15 +171,18 @@ namespace DragonQuest3Editor
             return;
          }
 
-         int width = (int)TilesPerRow * _tileSize;
-         int height = (int)TilesPerRow * _tileSize;
+         int tilesPerRow = (int)TilesPerRow;
+         int rowCount = (int)Math.Ceiling( TileMap.Count / (double)tilesPerRow );
+
+         int width = tilesPerRow * _tileSize;
+         int height = rowCount * _tileSize;
 
          _overlayBitmap = new WriteableBitmap( width, height, 96, 96, PixelFormats.Bgra32, null );
 
          for ( int i = 0; i < TileMap.Count; i++ )
          {
-            int cellX = i % (int)TilesPerRow;
-            int cellY = i / (int)TilesPerRow;
+            int cellX = i % tilesPerRow;
+            int cellY = i / tilesPerRow;
 
             int destX = cellX * _tileSize;
             int destY = cellY * _tileSize;
