@@ -27,6 +27,7 @@ namespace DragonQuest3Editor
       private bool _isLeftButtonDown;
       private bool _isRightButtonDown;
       private Point _dragAnchorPoint;
+      private Vector _dragStartOffset;
 
       private WriteableBitmap? _overlayBitmap;
 
@@ -298,7 +299,8 @@ namespace DragonQuest3Editor
          _isRightButtonDown = true;
          CaptureMouse();
          Cursor = Cursors.ScrollAll;
-         _dragAnchorPoint = e.GetPosition( this ) - Offset;
+         _dragAnchorPoint = e.GetPosition( this );
+         _dragStartOffset = Offset;
       }
 
       protected override void OnMouseMove( MouseEventArgs e )
@@ -333,7 +335,7 @@ namespace DragonQuest3Editor
 
          if ( _isRightButtonDown )
          {
-            Offset = mousePos - _dragAnchorPoint;
+            Offset = _dragStartOffset + ( mousePos - _dragAnchorPoint ) / Zoom;
          }
       }
 
