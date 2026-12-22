@@ -141,6 +141,7 @@
                                          Grid.Row="1"
                                          Grid.Column="1"
                                          TileMap="{Binding SelectedTileMap.Tiles}"
+                                         TilesPerRow="{Binding SelectedTileMap.TilesX}"
                                          TileTextureProvider="{Binding TileTextureSet}"
                                          SelectedTextureIndex="{Binding SelectedItem.TextureIndex, ElementName=tileSelectionListView, Mode=TwoWay}" />
                </Grid>

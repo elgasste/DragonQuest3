@@ -12,7 +12,6 @@ namespace DragonQuest3Editor
 {
    public class TileMapPanel : FrameworkElement
    {
-      private const int _tilesPerRow = 140;
       private const int _tileSize = (int)Constants.TileSize;
 
       private static readonly TimeSpan _zoomAnimationDuration = TimeSpan.FromMilliseconds( 500 );
@@ -94,6 +93,28 @@ namespace DragonQuest3Editor
          set => SetValue( TileMapProperty, value );
       }
 
+      public static readonly DependencyProperty TilesPerRowProperty = DependencyProperty.Register(
+         nameof( TilesPerRow ),
+         typeof( uint ),
+         typeof( TileMapPanel ),
+         new PropertyMetadata( (uint)0, OnTilesPerRowChanged ) );
+
+      private static void OnTilesPerRowChanged( DependencyObject obj, DependencyPropertyChangedEventArgs e )
+      {
+         if ( obj is not TileMapPanel sender || sender.TileMap is null )
+         {
+            return;
+         }
+
+         sender.PrepareOverlayBitmap();
+      }
+
+      public uint TilesPerRow
+      {
+         get => (uint)GetValue( TilesPerRowProperty );
+         set => SetValue( TilesPerRowProperty, value );
+      }
+
       public static readonly DependencyProperty SelectedTextureIndexProperty = DependencyProperty.Register(
          nameof( SelectedTextureIndex ),
          typeof( int ),
@@ -145,20 +166,20 @@ namespace DragonQuest3Editor
 
       private void PrepareOverlayBitmap()
       {
-         if ( TileTextureProvider is null )
+         if ( TileTextureProvider is null || TilesPerRow == 0 )
          {
             return;
          }
 
-         int width = _tilesPerRow * _tileSize;
-         int height = _tilesPerRow * _tileSize;
+         int width = (int)TilesPerRow * _tileSize;
+         int height = (int)TilesPerRow * _tileSize;
 
          _overlayBitmap = new WriteableBitmap( width, height, 96, 96, PixelFormats.Bgra32, null );
 
          for ( int i = 0; i < TileMap.Count; i++ )
          {
-            int cellX = i % _tilesPerRow;
-            int cellY = i / _tilesPerRow;
+            int cellX = i % (int)TilesPerRow;
+            int cellY = i / (int)TilesPerRow;
 
             int destX = cellX * _tileSize;
             int destY = cellY * _tileSize;
@@ -200,12 +221,12 @@ namespace DragonQuest3Editor
 
       private void ChangeTile()
       {
-         if ( _overlayBitmap is null || TileTextureProvider is null )
+         if ( _overlayBitmap is null || TileTextureProvider is null || TilesPerRow == 0 )
          {
             return;
          }
 
-         int offset = _cellY * _tilesPerRow + _cellX;
+         int offset = _cellY * (int)TilesPerRow + _cellX;
          var tileViewModel = TileMap[offset];
 
          if ( tileViewModel.TextureIndex == SelectedTextureIndex )
