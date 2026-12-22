@@ -11,8 +11,9 @@ namespace DragonQuest3Editor.ViewModels
    {
       private GameData _gameData;
 
-      private readonly TileTextureSet _tileTextureSet;
       private readonly ActiveSpriteTextureSet _activeSpriteTextureSet;
+
+      public TileTextureSet TileTextureSet { get; }
 
       public StartupInfoViewModel StartupInfoViewModel { get; }
       public ObservableCollection<TileTextureViewModel> TileTextureViewModels { get; } = [];
@@ -69,7 +70,7 @@ namespace DragonQuest3Editor.ViewModels
             }
          }
 
-         _tileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
+         TileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
          LoadTileMapViewModels();
          StartupInfoViewModel = new StartupInfoViewModel( _gameData.StartupInfo, TileMapViewModels );
@@ -93,9 +94,9 @@ namespace DragonQuest3Editor.ViewModels
 
       private void LoadViewModels()
       {
-         for ( int i = 0; i < _tileTextureSet.TileBitmaps.Count; i++ )
+         for ( int i = 0; i < TileTextureSet.TileBitmaps.Count; i++ )
          {
-            TileTextureViewModels.Add( new TileTextureViewModel( _tileTextureSet, i ) );
+            TileTextureViewModels.Add( new TileTextureViewModel( TileTextureSet, i ) );
          }
 
          for ( int i = 0; i < _activeSpriteTextureSet.SpriteTextures.Count; i++ )
@@ -111,7 +112,7 @@ namespace DragonQuest3Editor.ViewModels
       public void SaveGameData()
       {
          _gameData.StartupInfo = StartupInfoViewModel.GetGameDataStartupInfo();
-         _gameData.TileTextureSet = _tileTextureSet.GetGameDataTileTextureSet();
+         _gameData.TileTextureSet = TileTextureSet.GetGameDataTileTextureSet();
          _gameData.ActiveSpriteTextureSet = _activeSpriteTextureSet.GetGameDataActiveSpriteTextureSet();
          _gameData.TileMaps = [.. TileMapViewModels.Select( vm => vm.GetGameDataTileMap() )];
 

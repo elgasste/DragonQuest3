@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DragonQuest3Editor.Views"
+        xmlns:controls="clr-namespace:DragonQuest3Editor"
         xmlns:enums="clr-namespace:DragonQuest3Editor.Enums"
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         mc:Ignorable="d"
@@ -116,18 +117,32 @@
                      <ColumnDefinition Width="200" />
                      <ColumnDefinition Width="*" />
                   </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                     <RowDefinition Height="Auto" />
+                     <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
 
-                  <ComboBox Grid.Column="0"
+                  <ComboBox Grid.Row="0"
+                            Grid.Column="0"
                             Margin="8"
                             VerticalAlignment="Top"
                             ItemsSource="{Binding TileMapViewModels}"
                             SelectedItem="{Binding SelectedTileMap, Mode=TwoWay}"
                             DisplayMemberPath="Name" />
 
-                  <ListBox Grid.Column="1"
+                  <ListBox x:Name="tileSelectionListView"
+                           Grid.Row="0"
+                           Grid.Column="1"
                            Margin="8"
                            ItemsSource="{Binding TileTextureViewModels}"
                            Style="{StaticResource TileTextureListBoxStyle}" />
+
+                  <controls:TileMapPanel x:Name="TileMapPanel"
+                                         Grid.Row="1"
+                                         Grid.Column="1"
+                                         TileMap="{Binding SelectedTileMap.Tiles}"
+                                         TileTextureProvider="{Binding TileTextureSet}"
+                                         SelectedTextureIndex="{Binding SelectedItem.TextureIndex, ElementName=tileSelectionListView, Mode=TwoWay}" />
                </Grid>
             </TabItem>
 

@@ -12,8 +12,6 @@ namespace DragonQuest3Editor
 {
    public class TileMapPanel : FrameworkElement
    {
-      private readonly ITileTextureProvider _tileTextureProvider;
-
       private const int _tilesPerRow = 140;
       private const int _tileSize = (int)Constants.TileSize;
 
@@ -107,9 +105,30 @@ namespace DragonQuest3Editor
          set => SetValue( SelectedTextureIndexProperty, value );
       }
 
-      public TileMapPanel( ITileTextureProvider tileTextureProvider )
+      public static readonly DependencyProperty TileTextureProviderProperty = DependencyProperty.Register(
+         nameof( TileTextureProvider ),
+         typeof( ITileTextureProvider ),
+         typeof( TileMapPanel ),
+         new PropertyMetadata( OnTileTextureProviderChanged ) );
+
+      private static void OnTileTextureProviderChanged( DependencyObject obj, DependencyPropertyChangedEventArgs e )
       {
-         _tileTextureProvider = tileTextureProvider;
+         if ( obj is not TileMapPanel sender || sender.TileMap is null )
+         {
+            return;
+         }
+
+         sender.PrepareOverlayBitmap();
+      }
+
+      public ITileTextureProvider? TileTextureProvider
+      {
+         get => (ITileTextureProvider?)GetValue( TileTextureProviderProperty );
+         set => SetValue( TileTextureProviderProperty, value );
+      }
+
+      public TileMapPanel()
+      {
          ClipToBounds = true;
          Focusable = true;
       }
@@ -126,6 +145,11 @@ namespace DragonQuest3Editor
 
       private void PrepareOverlayBitmap()
       {
+         if ( TileTextureProvider is null )
+         {
+            return;
+         }
+
          int width = _tilesPerRow * _tileSize;
          int height = _tilesPerRow * _tileSize;
 
@@ -140,7 +164,7 @@ namespace DragonQuest3Editor
             int destY = cellY * _tileSize;
 
             int textureIndex = (int)TileMap[i].TextureIndex;
-            var tile = _tileTextureProvider.GetTileBitmapAtIndex( textureIndex );
+            var tile = TileTextureProvider.GetTileBitmapAtIndex( textureIndex );
 
             int stride = _tileSize * 4;
             var tilePixels = new byte[stride * _tileSize];
@@ -176,7 +200,7 @@ namespace DragonQuest3Editor
 
       private void ChangeTile()
       {
-         if ( _overlayBitmap is null )
+         if ( _overlayBitmap is null || TileTextureProvider is null )
          {
             return;
          }
@@ -191,7 +215,7 @@ namespace DragonQuest3Editor
          }
 
          tileViewModel.TextureIndex = (uint)SelectedTextureIndex;
-         var tile = _tileTextureProvider.GetTileBitmapAtIndex( SelectedTextureIndex );
+         var tile = TileTextureProvider.GetTileBitmapAtIndex( SelectedTextureIndex );
          int destX = _cellX * 16;
          int destY = _cellY * 16;
 
