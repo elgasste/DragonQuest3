@@ -196,6 +196,8 @@ namespace DragonQuest3Editor
 
             _overlayBitmap.WritePixels( new Int32Rect( destX, destY, _tileSize, _tileSize ), tilePixels, stride, 0 );
          }
+
+         InvalidateVisual();
       }
 
       private void SetZoomLevel( double zoomFactorDelta )
