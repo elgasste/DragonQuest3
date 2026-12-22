@@ -24,7 +24,7 @@ namespace DragonQuest3Editor.ViewModels
       public bool IsDirty
       {
          get => _isDirty;
-         private set => SetProperty( ref _isDirty, value );
+         private set => SetProperty( ref _isDirty, value, false );
       }
 
       private TileTextureViewModel? _selectedTileTexture;

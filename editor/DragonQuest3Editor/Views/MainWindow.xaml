@@ -10,6 +10,9 @@
         mc:Ignorable="d"
         Title="MainWindow" Height="960" Width="1280"
         Closing="Window_Closing">
+   <Window.InputBindings>
+      <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveGameDataCommand}" />
+   </Window.InputBindings>
    <Window.Resources>
       <x:Array x:Key="DirectionValues" Type="{x:Type enums:Direction}">
          <enums:Direction>Left</enums:Direction>
@@ -122,13 +125,18 @@
                      <RowDefinition Height="*" />
                   </Grid.RowDefinitions>
 
-                  <ComboBox Grid.Row="0"
-                            Grid.Column="0"
-                            Margin="8"
-                            VerticalAlignment="Top"
-                            ItemsSource="{Binding TileMapViewModels}"
-                            SelectedItem="{Binding SelectedTileMap, Mode=TwoWay}"
-                            DisplayMemberPath="Name" />
+                  <StackPanel Grid.Row="0"
+                              Grid.Column="0"
+                              Margin="8"
+                              VerticalAlignment="Top">
+                     <ComboBox ItemsSource="{Binding TileMapViewModels}"
+                               SelectedItem="{Binding SelectedTileMap, Mode=TwoWay}"
+                               DisplayMemberPath="Name" />
+
+                     <TextBox Text="{Binding SelectedTileMap.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              MaxLength="16"
+                              Margin="0,8,0,0" />
+                  </StackPanel>
 
                   <ListBox x:Name="tileSelectionListView"
                            Grid.Row="0"
