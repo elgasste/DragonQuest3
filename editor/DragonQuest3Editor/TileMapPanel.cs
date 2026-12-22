@@ -286,6 +286,7 @@ namespace DragonQuest3Editor
          base.OnMouseLeftButtonDown( e );
 
          _isLeftButtonDown = true;
+         CaptureMouse();
          ChangeTile();
       }
 
@@ -339,14 +340,32 @@ namespace DragonQuest3Editor
       {
          base.OnMouseLeftButtonUp( e );
 
+         if ( _isLeftButtonDown )
+         {
+            ReleaseMouseCapture();
+         }
+
          _isLeftButtonDown = false;
       }
 
       protected override void OnMouseRightButtonUp( MouseButtonEventArgs e )
       {
          base.OnMouseRightButtonUp( e );
-         ReleaseMouseCapture();
 
+         if ( _isRightButtonDown )
+         {
+            ReleaseMouseCapture();
+         }
+
+         _isRightButtonDown = false;
+         Cursor = Cursors.Arrow;
+      }
+
+      protected override void OnLostMouseCapture( MouseEventArgs e )
+      {
+         base.OnLostMouseCapture( e );
+
+         _isLeftButtonDown = false;
          _isRightButtonDown = false;
          Cursor = Cursors.Arrow;
       }
