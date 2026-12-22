@@ -135,6 +135,7 @@
                            Grid.Column="1"
                            Margin="8"
                            ItemsSource="{Binding TileTextureViewModels}"
+                           SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
                            Style="{StaticResource TileTextureListBoxStyle}" />
 
                   <controls:TileMapPanel x:Name="TileMapPanel"
