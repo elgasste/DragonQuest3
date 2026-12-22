@@ -24,6 +24,7 @@ namespace DragonQuest3Editor
       private readonly SolidColorBrush _highlight = new SolidColorBrush( Color.FromArgb( 128, 255, 0, 0 ) );
 
       private bool _isLeftButtonDown;
+      private bool _isRightButtonDown;
       private Point _dragAnchorPoint;
 
       private WriteableBitmap? _overlayBitmap;
@@ -254,27 +255,22 @@ namespace DragonQuest3Editor
 
       protected override void OnPreviewKeyDown( KeyEventArgs e )
       {
-         if ( e.Key == Key.Space )
-         {
-            _inputMode = TileMapInputMode.Pan;
-            Cursor = Cursors.ScrollAll;
-         }
       }
 
       protected override void OnPreviewKeyUp( KeyEventArgs e )
       {
          base.OnPreviewKeyUp( e );
-
-         _inputMode = TileMapInputMode.Draw;
-         Cursor = Cursors.Arrow;
       }
 
       protected override void OnMouseWheel( MouseWheelEventArgs e )
       {
          base.OnMouseWheel( e );
 
-         double delta = e.Delta > 0 ? 1 : -1;
-         SetZoomLevel( delta );
+         if ( Keyboard.Modifiers.HasFlag( ModifierKeys.Control ) )
+         {
+            double delta = e.Delta > 0 ? 1 : -1;
+            SetZoomLevel( delta );
+         }
       }
 
       protected override void OnMouseEnter( MouseEventArgs e )
@@ -290,23 +286,17 @@ namespace DragonQuest3Editor
          base.OnMouseLeftButtonDown( e );
 
          _isLeftButtonDown = true;
+         ChangeTile();
+      }
 
-         switch ( _inputMode )
-         {
-            case TileMapInputMode.Draw:
-               {
-                  ChangeTile();
-                  break;
-               }
+      protected override void OnMouseRightButtonDown( MouseButtonEventArgs e )
+      {
+         base.OnMouseRightButtonDown( e );
 
-            case TileMapInputMode.Pan:
-               {
-                  CaptureMouse();
-                  _dragAnchorPoint = e.GetPosition( this ) - Offset;
-
-                  break;
-               }
-         }
+         _isRightButtonDown = true;
+         CaptureMouse();
+         Cursor = Cursors.ScrollAll;
+         _dragAnchorPoint = e.GetPosition( this ) - Offset;
       }
 
       protected override void OnMouseMove( MouseEventArgs e )
@@ -334,34 +324,31 @@ namespace DragonQuest3Editor
             TileHighlight = Rect.Empty;
          }
 
-         switch ( _inputMode )
+         if ( _isLeftButtonDown )
          {
-            case TileMapInputMode.Draw:
-               {
-                  if ( _isLeftButtonDown )
-                  {
-                     ChangeTile();
-                  }
-                  break;
-               }
+            ChangeTile();
+         }
 
-            case TileMapInputMode.Pan:
-               {
-                  if ( _isLeftButtonDown )
-                  {
-                     Offset = mousePos - _dragAnchorPoint;
-                  }
-                  break;
-               }
+         if ( _isRightButtonDown )
+         {
+            Offset = mousePos - _dragAnchorPoint;
          }
       }
 
       protected override void OnMouseLeftButtonUp( MouseButtonEventArgs e )
       {
          base.OnMouseLeftButtonUp( e );
-         ReleaseMouseCapture();
 
          _isLeftButtonDown = false;
+      }
+
+      protected override void OnMouseRightButtonUp( MouseButtonEventArgs e )
+      {
+         base.OnMouseRightButtonUp( e );
+         ReleaseMouseCapture();
+
+         _isRightButtonDown = false;
+         Cursor = Cursors.Arrow;
       }
 
       protected override void OnRender( DrawingContext dc )
@@ -377,7 +364,7 @@ namespace DragonQuest3Editor
             dc.PushTransform( transform );
             dc.DrawImage( _overlayBitmap, new Rect( 0, 0, _overlayBitmap.Width, _overlayBitmap.Height ) );
 
-            if ( TileHighlight != Rect.Empty && _inputMode == TileMapInputMode.Draw )
+            if ( TileHighlight != Rect.Empty && !_isRightButtonDown )
             {
                dc.DrawRectangle( _highlight, null, TileHighlight );
             }
