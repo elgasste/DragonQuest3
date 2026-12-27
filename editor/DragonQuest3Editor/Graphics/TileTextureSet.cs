@@ -5,7 +5,7 @@ using System.Windows.Media.Imaging;
 
 namespace DragonQuest3Editor.Graphics
 {
-   public class TileTextureSet
+   public class TileTextureSet : ITileTextureProvider
    {
       private readonly List<WriteableBitmap> _tileBitmaps;
 
@@ -59,6 +59,17 @@ namespace DragonQuest3Editor.Graphics
             },
             Pixels = pixels
          };
+      }
+
+      // ITileTextureProvider
+      public BitmapSource GetTileBitmapAtIndex( int index )
+      {
+         if ( index < 0 || index >= _tileBitmaps.Count )
+         {
+            throw new ArgumentOutOfRangeException( nameof( index ), "Tile index is out of range." );
+         }
+
+         return _tileBitmaps[index];
       }
    }
 }

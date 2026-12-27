@@ -54,8 +54,10 @@ u32 Tile_GetVelocityFromSpeed( TileSpeed_t speed )
 {
    switch ( speed )
    {
-      case TileSpeed_ExtraSlow: return 30 * WORLD_UNITS_PER_PIXEL;
-      case TileSpeed_Slow: return 45 * WORLD_UNITS_PER_PIXEL;
+      case TileSpeed_ExtraSlow: return 20 * WORLD_UNITS_PER_PIXEL;
+      case TileSpeed_VerySlow: return 30 * WORLD_UNITS_PER_PIXEL;
+      case TileSpeed_Slow: return 40 * WORLD_UNITS_PER_PIXEL;
+      case TileSpeed_Sluggish: return 50 * WORLD_UNITS_PER_PIXEL;
       case TileSpeed_Normal: return 60 * WORLD_UNITS_PER_PIXEL;
 
       default: return 60 * WORLD_UNITS_PER_PIXEL;
@@ -156,7 +158,7 @@ void test_Game_HandleInput_UsesTileSpeedForVelocityMagnitude( void )
 
    Game_HandleInput( (Game_t*)1 );
 
-   TEST_ASSERT_EQUAL_INT( (i32)( 30 * WORLD_UNITS_PER_PIXEL ), Entity_GetVelocity( &g_playerEntity ).x );
+   TEST_ASSERT_EQUAL_INT( (i32)( 20 * WORLD_UNITS_PER_PIXEL ), Entity_GetVelocity( &g_playerEntity ).x );
 }
 
 void test_Game_HandleInput_AppliesDiagonalVelocityMultiplier( void )

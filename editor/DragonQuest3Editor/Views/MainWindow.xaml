@@ -4,11 +4,15 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DragonQuest3Editor.Views"
+        xmlns:controls="clr-namespace:DragonQuest3Editor"
         xmlns:enums="clr-namespace:DragonQuest3Editor.Enums"
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         mc:Ignorable="d"
         Title="MainWindow" Height="960" Width="1280"
         Closing="Window_Closing">
+   <Window.InputBindings>
+      <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveGameDataCommand}" />
+   </Window.InputBindings>
    <Window.Resources>
       <x:Array x:Key="DirectionValues" Type="{x:Type enums:Direction}">
          <enums:Direction>Left</enums:Direction>
@@ -20,6 +24,27 @@
          <sys:Boolean>True</sys:Boolean>
          <sys:Boolean>False</sys:Boolean>
       </x:Array>
+      <Style x:Key="TileTextureListBoxStyle" TargetType="ListBox">
+         <Setter Property="BorderThickness" Value="0" />
+         <Setter Property="Background" Value="Transparent" />
+         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+         <Setter Property="ItemsPanel">
+            <Setter.Value>
+               <ItemsPanelTemplate>
+                  <WrapPanel HorizontalAlignment="Stretch" />
+               </ItemsPanelTemplate>
+            </Setter.Value>
+         </Setter>
+         <Setter Property="ItemTemplate">
+            <Setter.Value>
+               <DataTemplate>
+                  <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
+               </DataTemplate>
+            </Setter.Value>
+         </Setter>
+      </Style>
    </Window.Resources>
    <DockPanel>
       <Menu DockPanel.Dock="Top">
@@ -90,27 +115,51 @@
             </TabItem>
 
             <TabItem Header="Tile Maps">
+               <Grid>
+                  <Grid.ColumnDefinitions>
+                     <ColumnDefinition Width="200" />
+                     <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                     <RowDefinition Height="Auto" />
+                     <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+
+                  <StackPanel Grid.Row="0"
+                              Grid.Column="0"
+                              Margin="8"
+                              VerticalAlignment="Top">
+                     <ComboBox ItemsSource="{Binding TileMapViewModels}"
+                               SelectedItem="{Binding SelectedTileMap, Mode=TwoWay}"
+                               DisplayMemberPath="Name" />
+
+                     <TextBox Text="{Binding SelectedTileMap.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              MaxLength="16"
+                              Margin="0,8,0,0" />
+                  </StackPanel>
+
+                  <ListBox x:Name="tileSelectionListView"
+                           Grid.Row="0"
+                           Grid.Column="1"
+                           Margin="8"
+                           ItemsSource="{Binding TileTextureViewModels}"
+                           SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
+                           Style="{StaticResource TileTextureListBoxStyle}" />
+
+                  <controls:TileMapPanel x:Name="TileMapPanel"
+                                         Grid.Row="1"
+                                         Grid.Column="1"
+                                         TileMap="{Binding SelectedTileMap.Tiles}"
+                                         TilesPerRow="{Binding SelectedTileMap.TilesX}"
+                                         TileTextureProvider="{Binding TileTextureSet}"
+                                         SelectedTextureIndex="{Binding SelectedItem.Index, ElementName=tileSelectionListView}" />
+               </Grid>
             </TabItem>
 
             <TabItem Header="Tile Textures">
                <ListBox ItemsSource="{Binding TileTextureViewModels}"
                         SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
-                        BorderThickness="0"
-                        Background="Transparent"
-                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                        ScrollViewer.VerticalScrollBarVisibility="Auto"
-                        HorizontalContentAlignment="Stretch">
-                  <ListBox.ItemsPanel>
-                     <ItemsPanelTemplate>
-                        <WrapPanel HorizontalAlignment="Stretch" />
-                     </ItemsPanelTemplate>
-                  </ListBox.ItemsPanel>
-                  <ListBox.ItemTemplate>
-                     <DataTemplate>
-                        <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
-                     </DataTemplate>
-                  </ListBox.ItemTemplate>
-               </ListBox>
+                        Style="{StaticResource TileTextureListBoxStyle}" />
             </TabItem>
 
             <TabItem Header="Active Sprite Textures">
@@ -140,13 +189,13 @@
                      <ItemsControl.ItemTemplate>
                         <DataTemplate>
                            <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
-                        </DataTemplate>
-                     </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-               </Grid>
-            </TabItem>
+                         </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                   </ItemsControl>
+                </Grid>
+             </TabItem>
 
-         </TabControl>
-      </Grid>
-   </DockPanel>
-</Window>
+          </TabControl>
+       </Grid>
+    </DockPanel>
+ </Window>

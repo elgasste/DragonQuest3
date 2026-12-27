@@ -261,8 +261,10 @@ void test_Tile_SetSpeed_UpdatesTileSpeed( void )
 
 void test_Tile_GetVelocityFromSpeed_ReturnsVelocityForEachSpeed( void )
 {
-   TEST_ASSERT_EQUAL_UINT( 30 * WORLD_UNITS_PER_PIXEL, Tile_GetVelocityFromSpeed( TileSpeed_ExtraSlow ) );
-   TEST_ASSERT_EQUAL_UINT( 45 * WORLD_UNITS_PER_PIXEL, Tile_GetVelocityFromSpeed( TileSpeed_Slow ) );
+   TEST_ASSERT_EQUAL_UINT( 20 * WORLD_UNITS_PER_PIXEL, Tile_GetVelocityFromSpeed( TileSpeed_ExtraSlow ) );
+   TEST_ASSERT_EQUAL_UINT( 30 * WORLD_UNITS_PER_PIXEL, Tile_GetVelocityFromSpeed( TileSpeed_VerySlow ) );
+   TEST_ASSERT_EQUAL_UINT( 40 * WORLD_UNITS_PER_PIXEL, Tile_GetVelocityFromSpeed( TileSpeed_Slow ) );
+   TEST_ASSERT_EQUAL_UINT( 50 * WORLD_UNITS_PER_PIXEL, Tile_GetVelocityFromSpeed( TileSpeed_Sluggish ) );
    TEST_ASSERT_EQUAL_UINT( 60 * WORLD_UNITS_PER_PIXEL, Tile_GetVelocityFromSpeed( TileSpeed_Normal ) );
 }
 
@@ -397,17 +399,18 @@ void test_TileMap_GetTile_ReturnsTilesInRowMajorOrder( void )
 
 void test_TileMap_CreateFromGameData_LoadsTileSpeeds( void )
 {
-   Tile_t expectedTiles[4] = { { 1, True, TileSpeed_Slow }, { 2, False, TileSpeed_ExtraSlow }, { 3, True, TileSpeed_Normal }, { 4, False, TileSpeed_Slow } };
-   TestTileMapData_t map = { 7, 2, 2, False, 0 };
+   Tile_t expectedTiles[5] = { { 1, True, TileSpeed_ExtraSlow }, { 2, False, TileSpeed_VerySlow }, { 3, True, TileSpeed_Slow }, { 4, False, TileSpeed_Sluggish }, { 5, True, TileSpeed_Normal } };
+   TestTileMapData_t map = { 7, 5, 1, False, 0 };
    TileMap_t* tileMap;
 
    SetUpMapFixture( map, expectedTiles );
    tileMap = LoadMap( 7 );
 
-   TEST_ASSERT_EQUAL_INT( TileSpeed_Slow, Tile_GetSpeed( TileMap_GetTile( tileMap, 0 ) ) );
-   TEST_ASSERT_EQUAL_INT( TileSpeed_ExtraSlow, Tile_GetSpeed( TileMap_GetTile( tileMap, 1 ) ) );
-   TEST_ASSERT_EQUAL_INT( TileSpeed_Normal, Tile_GetSpeed( TileMap_GetTile( tileMap, 2 ) ) );
-   TEST_ASSERT_EQUAL_INT( TileSpeed_Slow, Tile_GetSpeed( TileMap_GetTile( tileMap, 3 ) ) );
+   TEST_ASSERT_EQUAL_INT( TileSpeed_ExtraSlow, Tile_GetSpeed( TileMap_GetTile( tileMap, 0 ) ) );
+   TEST_ASSERT_EQUAL_INT( TileSpeed_VerySlow, Tile_GetSpeed( TileMap_GetTile( tileMap, 1 ) ) );
+   TEST_ASSERT_EQUAL_INT( TileSpeed_Slow, Tile_GetSpeed( TileMap_GetTile( tileMap, 2 ) ) );
+   TEST_ASSERT_EQUAL_INT( TileSpeed_Sluggish, Tile_GetSpeed( TileMap_GetTile( tileMap, 3 ) ) );
+   TEST_ASSERT_EQUAL_INT( TileSpeed_Normal, Tile_GetSpeed( TileMap_GetTile( tileMap, 4 ) ) );
 
    TileMap_Free( tileMap, (MemArena_t*)1 );
 }

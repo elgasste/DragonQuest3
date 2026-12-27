@@ -55,8 +55,10 @@ u32 Tile_GetVelocityFromSpeed( TileSpeed_t speed )
 {
    switch ( speed )
    {
-      case TileSpeed_ExtraSlow: return 30 * WORLD_UNITS_PER_PIXEL;
-      case TileSpeed_Slow: return 45 * WORLD_UNITS_PER_PIXEL;
+      case TileSpeed_ExtraSlow: return 20 * WORLD_UNITS_PER_PIXEL;
+      case TileSpeed_VerySlow: return 30 * WORLD_UNITS_PER_PIXEL;
+      case TileSpeed_Slow: return 40 * WORLD_UNITS_PER_PIXEL;
+      case TileSpeed_Sluggish: return 50 * WORLD_UNITS_PER_PIXEL;
       case TileSpeed_Normal: return 60 * WORLD_UNITS_PER_PIXEL;
 
       default: return 60 * WORLD_UNITS_PER_PIXEL;

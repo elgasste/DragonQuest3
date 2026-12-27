@@ -1,4 +1,5 @@
-﻿using DragonQuest3Editor.GameDataFileOps;
+﻿using DragonQuest3Editor.Enums;
+using DragonQuest3Editor.GameDataFileOps;
 
 namespace DragonQuest3Editor.ViewModels
 {
@@ -18,8 +19,8 @@ namespace DragonQuest3Editor.ViewModels
          set => SetProperty( ref _isPassable, value );
       }
 
-      private uint _speed;
-      public uint Speed
+      private TileSpeed _speed;
+      public TileSpeed Speed
       {
          get => _speed;
          set => SetProperty( ref _speed, value );
@@ -29,7 +30,7 @@ namespace DragonQuest3Editor.ViewModels
       {
          TextureIndex = gameDataTile.TextureIndex;
          IsPassable = gameDataTile.IsPassable;
-         Speed = gameDataTile.Speed;
+         Speed = (TileSpeed)gameDataTile.Speed;
       }
 
       public GameDataTile GetGameDataTile()
@@ -38,7 +39,7 @@ namespace DragonQuest3Editor.ViewModels
          {
             TextureIndex = TextureIndex,
             IsPassable = IsPassable,
-            Speed = Speed
+            Speed = (uint)Speed
          };
       }
    }
