@@ -18,10 +18,13 @@
 #define TILEMAP_SET_AFFECTS_DAYLIGHT( f )          ( ( f ) |= TILEMAP_AFFECTS_DAYLIGHT )
 #define TILEMAP_SET_IS_UNDERGROUND( f )            ( ( f ) |= TILEMAP_IS_UNDERGROUND )
 
+// This should match the TileSpeed enum in the Editor's TileMap.cs file
 typedef enum TileSpeed_t
 {
    TileSpeed_ExtraSlow = 0,
+   TileSpeed_VerySlow,
    TileSpeed_Slow,
+   TileSpeed_Sluggish,
    TileSpeed_Normal,
 
    TileSpeed_Count
