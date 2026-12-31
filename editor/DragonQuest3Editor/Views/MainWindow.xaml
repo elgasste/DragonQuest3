@@ -205,6 +205,7 @@
                               <RowDefinition Height="Auto" />
                               <RowDefinition Height="Auto" />
                               <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
                            </Grid.RowDefinitions>
 
                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Water Tile" VerticalAlignment="Center" Margin="2" />
@@ -310,6 +311,12 @@
                                      ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
                                      SelectedValuePath="UIndex"
                                      SelectedValue="{Binding TopBottomShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+                           <TextBlock Grid.Row="15" Grid.Column="0" Text="All-Sides Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="15" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding AllSidesShoreTileTextureIndex, Mode=TwoWay}"
                                      Style="{StaticResource TileTextureComboBoxStyle}" />
                         </Grid>
                      </StackPanel>

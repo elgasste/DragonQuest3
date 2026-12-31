@@ -17,5 +17,6 @@
       public uint BottomLeftTopShoreTileTextureIndex { get; set; }
       public uint LeftRightShoreTileTextureIndex { get; set; }
       public uint TopBottomShoreTileTextureIndex { get; set; }
+      public uint AllSidesShoreTileTextureIndex { get; set; }
    }
 }

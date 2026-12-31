@@ -109,6 +109,13 @@ namespace DragonQuest3Editor.ViewModels
          set => SetProperty( ref _topBottomShoreTileTextureIndex, value );
       }
 
+      private uint _allSidesShoreTileTextureIndex;
+      public uint AllSidesShoreTileTextureIndex
+      {
+         get => _allSidesShoreTileTextureIndex;
+         set => SetProperty( ref _allSidesShoreTileTextureIndex, value );
+      }
+
       public WaterTilesViewModel() { }
 
       public WaterTilesViewModel( EditorDataWaterTiles editorDataWaterTiles )
@@ -128,6 +135,7 @@ namespace DragonQuest3Editor.ViewModels
          BottomLeftTopShoreTileTextureIndex = editorDataWaterTiles.BottomLeftTopShoreTileTextureIndex;
          LeftRightShoreTileTextureIndex = editorDataWaterTiles.LeftRightShoreTileTextureIndex;
          TopBottomShoreTileTextureIndex = editorDataWaterTiles.TopBottomShoreTileTextureIndex;
+         AllSidesShoreTileTextureIndex = editorDataWaterTiles.AllSidesShoreTileTextureIndex;
       }
 
       public EditorDataWaterTiles GetEditorDataWaterTiles()
@@ -148,7 +156,8 @@ namespace DragonQuest3Editor.ViewModels
             RightBottomLeftShoreTileTextureIndex = RightBottomLeftShoreTileTextureIndex,
             BottomLeftTopShoreTileTextureIndex = BottomLeftTopShoreTileTextureIndex,
             LeftRightShoreTileTextureIndex = LeftRightShoreTileTextureIndex,
-            TopBottomShoreTileTextureIndex = TopBottomShoreTileTextureIndex
+            TopBottomShoreTileTextureIndex = TopBottomShoreTileTextureIndex,
+            AllSidesShoreTileTextureIndex = AllSidesShoreTileTextureIndex
          };
       }
    }
