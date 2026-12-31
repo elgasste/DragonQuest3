@@ -1,4 +1,6 @@
-﻿namespace DragonQuest3Editor.ViewModels
+﻿using DragonQuest3Editor.EditorDataFileOps;
+
+namespace DragonQuest3Editor.ViewModels
 {
    public class WaterTilesViewModel : ViewModelBase
    {
@@ -105,6 +107,49 @@
       {
          get => _topBottomShoreTileTextureIndex;
          set => SetProperty( ref _topBottomShoreTileTextureIndex, value );
+      }
+
+      public WaterTilesViewModel() { }
+
+      public WaterTilesViewModel( EditorDataWaterTiles editorDataWaterTiles )
+      {
+         WaterTileTextureIndex = editorDataWaterTiles.WaterTileTextureIndex;
+         LeftShoreTileTextureIndex = editorDataWaterTiles.LeftShoreTileTextureIndex;
+         TopShoreTileTextureIndex = editorDataWaterTiles.TopShoreTileTextureIndex;
+         RightShoreTileTextureIndex = editorDataWaterTiles.RightShoreTileTextureIndex;
+         BottomShoreTileTextureIndex = editorDataWaterTiles.BottomShoreTileTextureIndex;
+         LeftTopShoreTileTextureIndex = editorDataWaterTiles.LeftTopShoreTileTextureIndex;
+         TopRightShoreTileTextureIndex = editorDataWaterTiles.TopRightShoreTileTextureIndex;
+         RightBottomShoreTileTextureIndex = editorDataWaterTiles.RightBottomShoreTileTextureIndex;
+         BottomLeftShoreTileTextureIndex = editorDataWaterTiles.BottomLeftShoreTileTextureIndex;
+         LeftTopRightShoreTileTextureIndex = editorDataWaterTiles.LeftTopRightShoreTileTextureIndex;
+         TopRightBottomShoreTileTextureIndex = editorDataWaterTiles.TopRightBottomShoreTileTextureIndex;
+         RightBottomLeftShoreTileTextureIndex = editorDataWaterTiles.RightBottomLeftShoreTileTextureIndex;
+         BottomLeftTopShoreTileTextureIndex = editorDataWaterTiles.BottomLeftTopShoreTileTextureIndex;
+         LeftRightShoreTileTextureIndex = editorDataWaterTiles.LeftRightShoreTileTextureIndex;
+         TopBottomShoreTileTextureIndex = editorDataWaterTiles.TopBottomShoreTileTextureIndex;
+      }
+
+      public EditorDataWaterTiles GetEditorDataWaterTiles()
+      {
+         return new EditorDataWaterTiles
+         {
+            WaterTileTextureIndex = WaterTileTextureIndex,
+            LeftShoreTileTextureIndex = LeftShoreTileTextureIndex,
+            TopShoreTileTextureIndex = TopShoreTileTextureIndex,
+            RightShoreTileTextureIndex = RightShoreTileTextureIndex,
+            BottomShoreTileTextureIndex = BottomShoreTileTextureIndex,
+            LeftTopShoreTileTextureIndex = LeftTopShoreTileTextureIndex,
+            TopRightShoreTileTextureIndex = TopRightShoreTileTextureIndex,
+            RightBottomShoreTileTextureIndex = RightBottomShoreTileTextureIndex,
+            BottomLeftShoreTileTextureIndex = BottomLeftShoreTileTextureIndex,
+            LeftTopRightShoreTileTextureIndex = LeftTopRightShoreTileTextureIndex,
+            TopRightBottomShoreTileTextureIndex = TopRightBottomShoreTileTextureIndex,
+            RightBottomLeftShoreTileTextureIndex = RightBottomLeftShoreTileTextureIndex,
+            BottomLeftTopShoreTileTextureIndex = BottomLeftTopShoreTileTextureIndex,
+            LeftRightShoreTileTextureIndex = LeftRightShoreTileTextureIndex,
+            TopBottomShoreTileTextureIndex = TopBottomShoreTileTextureIndex
+         };
       }
    }
 }

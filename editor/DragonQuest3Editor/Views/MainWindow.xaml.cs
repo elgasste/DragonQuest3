@@ -22,7 +22,7 @@ namespace DragonQuest3Editor.Views
             return;
          }
 
-         var result = MessageBox.Show( "You have unsaved changes. Would you like to save before closing?", "Unsaved Changes", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning );
+         var result = MessageBox.Show( "You have unsaved changes to the game data. Would you like to save before closing?", "Unsaved Changes", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning );
 
          switch ( result )
          {

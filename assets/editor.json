@@ -1,0 +1,19 @@
+{
+  "WaterTiles": {
+    "WaterTileTextureIndex": 0,
+    "LeftShoreTileTextureIndex": 0,
+    "TopShoreTileTextureIndex": 0,
+    "RightShoreTileTextureIndex": 0,
+    "BottomShoreTileTextureIndex": 0,
+    "LeftTopShoreTileTextureIndex": 0,
+    "TopRightShoreTileTextureIndex": 0,
+    "RightBottomShoreTileTextureIndex": 0,
+    "BottomLeftShoreTileTextureIndex": 0,
+    "LeftTopRightShoreTileTextureIndex": 0,
+    "TopRightBottomShoreTileTextureIndex": 0,
+    "RightBottomLeftShoreTileTextureIndex": 0,
+    "BottomLeftTopShoreTileTextureIndex": 0,
+    "LeftRightShoreTileTextureIndex": 0,
+    "TopBottomShoreTileTextureIndex": 0
+  }
+}

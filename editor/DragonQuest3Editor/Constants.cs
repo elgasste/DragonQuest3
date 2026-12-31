@@ -12,6 +12,9 @@ namespace DragonQuest3Editor
       public const string GameAssetsFolder = RepoBaseFolder + "assets\\";
       public const string GameDataFilePath = GameAssetsFolder + GameDataFileName;
 
+      public const string EditorDataFileName = "editor.json";
+      public const string EditorDataFilePath = GameAssetsFolder + EditorDataFileName;
+
       public const byte GameDataLatestVersionMajor = 0;
       public const byte GameDataLatestVersionMinor = 0;
       public const byte GameDataLatestVersionMaint = 1;

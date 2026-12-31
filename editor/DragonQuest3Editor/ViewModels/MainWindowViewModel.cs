@@ -1,7 +1,9 @@
 ﻿using DragonQuest3Editor.Commands;
+using DragonQuest3Editor.EditorDataFileOps;
 using DragonQuest3Editor.GameDataFileOps;
 using DragonQuest3Editor.Graphics;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Input;
 
@@ -9,6 +11,7 @@ namespace DragonQuest3Editor.ViewModels
 {
    public class MainWindowViewModel : ViewModelBase
    {
+      private EditorData _editorData;
       private GameData _gameData;
 
       private readonly ActiveSpriteTextureSet _activeSpriteTextureSet;
@@ -16,6 +19,7 @@ namespace DragonQuest3Editor.ViewModels
       public TileTextureSet TileTextureSet { get; }
 
       public StartupInfoViewModel StartupInfoViewModel { get; }
+      public WaterTilesViewModel WaterTilesViewModel { get; private set; } = new();
       public ObservableCollection<TileTextureViewModel> TileTextureViewModels { get; } = [];
       public ObservableCollection<ActiveSpriteViewModel> ActiveSpriteViewModels { get; } = [];
       public ObservableCollection<TileMapViewModel> TileMapViewModels { get; } = [];
@@ -70,6 +74,24 @@ namespace DragonQuest3Editor.ViewModels
             }
          }
 
+         try
+         {
+            if ( File.Exists( Constants.EditorDataFilePath ) )
+            {
+               EditorDataReader editorDataReader = new();
+               _editorData = editorDataReader.ReadFromFile( Constants.EditorDataFilePath );
+            }
+            else
+            {
+               _editorData = EditorDataReader.GetDefaultEditorData();
+            }
+         }
+         catch ( Exception e )
+         {
+            MessageBox.Show( $"Error loading editor data: {e.Message}\n\nContinuing with default editor data.", "Error", MessageBoxButton.OK, MessageBoxImage.Error );
+            _editorData = EditorDataReader.GetDefaultEditorData();
+         }
+
          TileTextureSet = new TileTextureSet( _gameData.TileTextureSet );
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
          LoadTileMapViewModels();
@@ -109,10 +131,16 @@ namespace DragonQuest3Editor.ViewModels
          SelectedTileMap = TileMapViewModels.FirstOrDefault();
       }
 
-      public void SaveEditorData()
+      // TODO: check if this is dirty before closing
+      private void SaveEditorData()
       {
-         // TODO: write out the contents of WaterTilesViewModel to JSON, and also mark the
-         // editor data as dirty when it changes.
+         _editorData.WaterTiles = WaterTilesViewModel.GetEditorDataWaterTiles();
+
+         if ( EditorDataWriter.WriteToFile( ref _editorData, Constants.EditorDataFilePath ) )
+         {
+            MessageBox.Show( "Editor data saved successfully.", "Success", MessageBoxButton.OK, MessageBoxImage.Information );
+            IsDirty = false;
+         }
       }
 
       public void SaveGameData()

@@ -11,6 +11,7 @@
         Title="MainWindow" Height="960" Width="1280"
         Closing="Window_Closing">
    <Window.InputBindings>
+      <KeyBinding Key="E" Modifiers="Control" Command="{Binding SaveEdtiorDataCommand}" />
       <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveGameDataCommand}" />
    </Window.InputBindings>
    <Window.Resources>
@@ -49,7 +50,7 @@
    <DockPanel>
       <Menu DockPanel.Dock="Top">
          <MenuItem Header="_File">
-            <MenuItem Header="Save _Editor Data" Command="{Binding SaveEdtiorDataCommand}" />
+            <MenuItem Header="Save _Editor Data" Command="{Binding SaveEditorDataCommand}" />
             <MenuItem Header="_Save Game Data" Command="{Binding SaveGameDataCommand}" />
          </MenuItem>
       </Menu>
