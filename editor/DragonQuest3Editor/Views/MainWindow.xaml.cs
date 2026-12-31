@@ -28,6 +28,7 @@ namespace DragonQuest3Editor.Views
          {
             case MessageBoxResult.Yes:
                _viewModel.SaveGameData();
+               _viewModel.SaveEditorData();
                break;
             case MessageBoxResult.Cancel:
                e.Cancel = true;

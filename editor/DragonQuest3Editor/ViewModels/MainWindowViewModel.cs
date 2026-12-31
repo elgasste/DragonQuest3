@@ -132,8 +132,7 @@ namespace DragonQuest3Editor.ViewModels
          SelectedTileMap = TileMapViewModels.FirstOrDefault();
       }
 
-      // TODO: check if this is dirty before closing
-      private void SaveEditorData()
+      public void SaveEditorData()
       {
          _editorData.WaterTiles = WaterTilesViewModel.GetEditorDataWaterTiles();
 

@@ -1,7 +1,7 @@
 {
   "WaterTiles": {
     "WaterTileTextureIndex": 9,
-    "LeftShoreTileTextureIndex": 0,
+    "LeftShoreTileTextureIndex": 13,
     "TopShoreTileTextureIndex": 0,
     "RightShoreTileTextureIndex": 0,
     "BottomShoreTileTextureIndex": 0,
