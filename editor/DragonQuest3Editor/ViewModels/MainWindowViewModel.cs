@@ -96,10 +96,45 @@ namespace DragonQuest3Editor.ViewModels
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
          LoadTileMapViewModels();
          StartupInfoViewModel = new StartupInfoViewModel( _gameData.StartupInfo, TileMapViewModels );
+         ValidateEditorDataWaterTiles();
          WaterTilesViewModel = new WaterTilesViewModel( _editorData.WaterTiles );
          LoadViewModels();
 
          AnyPropertyChanged += OnAnyPropertyChanged;
+      }
+
+      private void ValidateEditorDataWaterTiles()
+      {
+         var waterTiles = _editorData.WaterTiles;
+         var maxIndex = (uint)TileTextureSet.TileBitmaps.Count - 1;
+
+         void ValidateIndex( string propertyName, Func<uint> getter, Action<uint> setter )
+         {
+            var index = getter();
+
+            if ( index > maxIndex )
+            {
+               MessageBox.Show( $"Editor data error: {propertyName} refers to a tile texture index ({index}) that doesn't exist. Resetting to zero.", "Error", MessageBoxButton.OK, MessageBoxImage.Error );
+               setter( 0 );
+            }
+         }
+
+         ValidateIndex( nameof( waterTiles.WaterTileTextureIndex ), () => waterTiles.WaterTileTextureIndex, v => waterTiles.WaterTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.LeftShoreTileTextureIndex ), () => waterTiles.LeftShoreTileTextureIndex, v => waterTiles.LeftShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.TopShoreTileTextureIndex ), () => waterTiles.TopShoreTileTextureIndex, v => waterTiles.TopShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.RightShoreTileTextureIndex ), () => waterTiles.RightShoreTileTextureIndex, v => waterTiles.RightShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.BottomShoreTileTextureIndex ), () => waterTiles.BottomShoreTileTextureIndex, v => waterTiles.BottomShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.LeftTopShoreTileTextureIndex ), () => waterTiles.LeftTopShoreTileTextureIndex, v => waterTiles.LeftTopShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.TopRightShoreTileTextureIndex ), () => waterTiles.TopRightShoreTileTextureIndex, v => waterTiles.TopRightShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.RightBottomShoreTileTextureIndex ), () => waterTiles.RightBottomShoreTileTextureIndex, v => waterTiles.RightBottomShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.BottomLeftShoreTileTextureIndex ), () => waterTiles.BottomLeftShoreTileTextureIndex, v => waterTiles.BottomLeftShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.LeftTopRightShoreTileTextureIndex ), () => waterTiles.LeftTopRightShoreTileTextureIndex, v => waterTiles.LeftTopRightShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.TopRightBottomShoreTileTextureIndex ), () => waterTiles.TopRightBottomShoreTileTextureIndex, v => waterTiles.TopRightBottomShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.RightBottomLeftShoreTileTextureIndex ), () => waterTiles.RightBottomLeftShoreTileTextureIndex, v => waterTiles.RightBottomLeftShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.BottomLeftTopShoreTileTextureIndex ), () => waterTiles.BottomLeftTopShoreTileTextureIndex, v => waterTiles.BottomLeftTopShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.LeftRightShoreTileTextureIndex ), () => waterTiles.LeftRightShoreTileTextureIndex, v => waterTiles.LeftRightShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.TopBottomShoreTileTextureIndex ), () => waterTiles.TopBottomShoreTileTextureIndex, v => waterTiles.TopBottomShoreTileTextureIndex = v );
+         ValidateIndex( nameof( waterTiles.AllSidesShoreTileTextureIndex ), () => waterTiles.AllSidesShoreTileTextureIndex, v => waterTiles.AllSidesShoreTileTextureIndex = v );
       }
 
       private void OnAnyPropertyChanged( object? sender, EventArgs e )
