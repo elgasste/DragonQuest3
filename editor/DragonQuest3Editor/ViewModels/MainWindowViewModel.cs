@@ -19,7 +19,7 @@ namespace DragonQuest3Editor.ViewModels
       public TileTextureSet TileTextureSet { get; }
 
       public StartupInfoViewModel StartupInfoViewModel { get; }
-      public WaterTilesViewModel WaterTilesViewModel { get; private set; } = new();
+      public WaterTilesViewModel WaterTilesViewModel { get; private set; }
       public ObservableCollection<TileTextureViewModel> TileTextureViewModels { get; } = [];
       public ObservableCollection<ActiveSpriteViewModel> ActiveSpriteViewModels { get; } = [];
       public ObservableCollection<TileMapViewModel> TileMapViewModels { get; } = [];
@@ -96,6 +96,7 @@ namespace DragonQuest3Editor.ViewModels
          _activeSpriteTextureSet = new ActiveSpriteTextureSet( _gameData.ActiveSpriteTextureSet );
          LoadTileMapViewModels();
          StartupInfoViewModel = new StartupInfoViewModel( _gameData.StartupInfo, TileMapViewModels );
+         WaterTilesViewModel = new WaterTilesViewModel( _editorData.WaterTiles );
          LoadViewModels();
 
          AnyPropertyChanged += OnAnyPropertyChanged;
