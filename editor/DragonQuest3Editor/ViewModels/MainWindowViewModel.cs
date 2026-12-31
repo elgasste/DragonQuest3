@@ -109,6 +109,12 @@ namespace DragonQuest3Editor.ViewModels
          SelectedTileMap = TileMapViewModels.FirstOrDefault();
       }
 
+      public void SaveEditorData()
+      {
+         // TODO: write out the contents of WaterTilesViewModel to JSON, and also mark the
+         // editor data as dirty when it changes.
+      }
+
       public void SaveGameData()
       {
          _gameData.StartupInfo = StartupInfoViewModel.GetGameDataStartupInfo();
@@ -122,6 +128,9 @@ namespace DragonQuest3Editor.ViewModels
             IsDirty = false;
          }
       }
+
+      private ICommand? _saveEditorDataCommand;
+      public ICommand? SaveEditorDataCommand => _saveEditorDataCommand ??= new RelayCommand( SaveEditorData, () => true );
 
       private ICommand? _saveGameDataCommand;
       public ICommand? SaveGameDataCommand => _saveGameDataCommand ??= new RelayCommand( SaveGameData, () => true );

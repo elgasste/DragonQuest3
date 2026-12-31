@@ -49,6 +49,7 @@
    <DockPanel>
       <Menu DockPanel.Dock="Top">
          <MenuItem Header="_File">
+            <MenuItem Header="Save _Editor Data" Command="{Binding SaveEdtiorDataCommand}" />
             <MenuItem Header="_Save Game Data" Command="{Binding SaveGameDataCommand}" />
          </MenuItem>
       </Menu>
