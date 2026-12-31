@@ -11,6 +11,7 @@
         Title="MainWindow" Height="960" Width="1280"
         Closing="Window_Closing">
    <Window.InputBindings>
+      <KeyBinding Key="E" Modifiers="Control" Command="{Binding SaveEditorDataCommand}" />
       <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveGameDataCommand}" />
    </Window.InputBindings>
    <Window.Resources>
@@ -45,10 +46,23 @@
             </Setter.Value>
          </Setter>
       </Style>
+      <Style x:Key="TileTextureComboBoxStyle" TargetType="ComboBox">
+         <Setter Property="ItemTemplate">
+            <Setter.Value>
+               <DataTemplate>
+                  <StackPanel Orientation="Horizontal">
+                     <Image Source="{Binding Image}" Width="24" Height="24" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
+                     <TextBlock Text="{Binding Index}" VerticalAlignment="Center" Margin="4,0,0,0" />
+                  </StackPanel>
+               </DataTemplate>
+            </Setter.Value>
+         </Setter>
+      </Style>
    </Window.Resources>
    <DockPanel>
       <Menu DockPanel.Dock="Top">
          <MenuItem Header="_File">
+            <MenuItem Header="Save _Editor Data" Command="{Binding SaveEditorDataCommand}" />
             <MenuItem Header="_Save Game Data" Command="{Binding SaveGameDataCommand}" />
          </MenuItem>
       </Menu>
@@ -157,45 +171,159 @@
             </TabItem>
 
             <TabItem Header="Tile Textures">
-               <ListBox ItemsSource="{Binding TileTextureViewModels}"
-                        SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
-                        Style="{StaticResource TileTextureListBoxStyle}" />
-            </TabItem>
-
-            <TabItem Header="Active Sprite Textures">
                <Grid>
-                  <Grid.ColumnDefinitions>
-                     <ColumnDefinition Width="200" />
-                     <ColumnDefinition Width="*" />
-                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                     <RowDefinition Height="Auto" />
+                     <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
 
-                  <ComboBox Grid.Column="0"
-                            Margin="8"
-                            VerticalAlignment="Top"
-                            ItemsSource="{Binding ActiveSpriteViewModels}"
-                            SelectedItem="{Binding SelectedActiveSprite, Mode=TwoWay}"
-                            DisplayMemberPath="Name" />
+                  <ListBox Grid.Row="0"
+                           ItemsSource="{Binding TileTextureViewModels}"
+                           SelectedItem="{Binding SelectedTileTexture, Mode=TwoWay}"
+                           Style="{StaticResource TileTextureListBoxStyle}" />
 
-                  <ItemsControl Grid.Column="1"
-                                Margin="8"
-                                Width="76"
-                                HorizontalAlignment="Left"
-                                ItemsSource="{Binding SelectedActiveSprite.ActiveSpriteFrameViewModels}">
-                     <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                           <WrapPanel ItemWidth="36" ItemHeight="36" />
-                        </ItemsPanelTemplate>
-                     </ItemsControl.ItemsPanel>
-                     <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                           <Image Source="{Binding Image}" Width="32" Height="32" Stretch="Uniform" SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="2" />
-                         </DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                   </ItemsControl>
-                </Grid>
-             </TabItem>
+                  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                     <StackPanel Margin="16" DataContext="{Binding WaterTilesViewModel}" MaxWidth="400">
+                        <Grid>
+                           <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="220" />
+                              <ColumnDefinition Width="*" />
+                           </Grid.ColumnDefinitions>
+                           <Grid.RowDefinitions>
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                              <RowDefinition Height="Auto" />
+                           </Grid.RowDefinitions>
 
-          </TabControl>
-       </Grid>
-    </DockPanel>
- </Window>
+                           <TextBlock Grid.Row="0" Grid.Column="0" Text="Water Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="0" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding WaterTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="1" Grid.Column="0" Text="Left Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="1" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding LeftShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="2" Grid.Column="0" Text="Top Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="2" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding TopShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="3" Grid.Column="0" Text="Right Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="3" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding RightShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="4" Grid.Column="0" Text="Bottom Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="4" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding BottomShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="5" Grid.Column="0" Text="Left-Top Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="5" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding LeftTopShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="6" Grid.Column="0" Text="Top-Right Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="6" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding TopRightShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="7" Grid.Column="0" Text="Right-Bottom Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="7" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding RightBottomShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="8" Grid.Column="0" Text="Bottom-Left Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="8" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding BottomLeftShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="9" Grid.Column="0" Text="Left-Top-Right Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="9" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding LeftTopRightShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="10" Grid.Column="0" Text="Top-Right-Bottom Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="10" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding TopRightBottomShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="11" Grid.Column="0" Text="Right-Bottom-Left Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="11" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding RightBottomLeftShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="12" Grid.Column="0" Text="Bottom-Left-Top Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="12" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding BottomLeftTopShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="13" Grid.Column="0" Text="Left-Right Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="13" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding LeftRightShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+
+                           <TextBlock Grid.Row="14" Grid.Column="0" Text="Top-Bottom Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="14" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding TopBottomShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+                           <TextBlock Grid.Row="15" Grid.Column="0" Text="All-Sides Shore Tile" VerticalAlignment="Center" Margin="2" />
+                           <ComboBox Grid.Row="15" Grid.Column="1" Margin="2"
+                                     ItemsSource="{Binding DataContext.TileTextureViewModels, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     SelectedValuePath="UIndex"
+                                     SelectedValue="{Binding AllSidesShoreTileTextureIndex, Mode=TwoWay}"
+                                     Style="{StaticResource TileTextureComboBoxStyle}" />
+                        </Grid>
+                     </StackPanel>
+                  </ScrollViewer>
+               </Grid>
+            </TabItem>
+         </TabControl>
+      </Grid>
+   </DockPanel>
+</Window>

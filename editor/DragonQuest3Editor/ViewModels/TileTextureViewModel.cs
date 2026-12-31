@@ -14,6 +14,8 @@ namespace DragonQuest3Editor.ViewModels
          private set => SetProperty( ref _index, value );
       }
 
+      public uint UIndex => (uint)Index;
+
       private BitmapSource? _image;
       public BitmapSource? Image
       {

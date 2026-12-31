@@ -3,7 +3,6 @@ using DragonQuest3Editor.Graphics;
 using DragonQuest3Editor.ViewModels;
 using System.Collections.ObjectModel;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -256,6 +255,12 @@ namespace DragonQuest3Editor
          }
 
          int offset = _cellY * (int)TilesPerRow + _cellX;
+
+         if ( offset < 0 || offset >= TileMap.Count )
+         {
+            return;
+         }
+
          var tileViewModel = TileMap[offset];
 
          if ( tileViewModel.TextureIndex == SelectedTextureIndex )
